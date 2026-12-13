@@ -3,7 +3,17 @@
 Load this reference when the enclosure includes tactile buttons, reset pinholes,
 status LEDs, displays, SD/microSD slots, or embossed/debossed labels.
 
-## 1. Tactile Buttons & Reset Pinholes
+## 1. Verifying SMD Feature Coordinates in STEP Files
+
+Never place a button, LED, or sensor cutout solely by matching an approximate
+`W × L` bounding box (e.g., mistaking a `3 × 3 mm` QFN IC for an SMD LED):
+- Inspect sub-shape geometry, pin count/layout, package height, lens vs. IC
+  body, and silkscreen/reference designators in the STEP assembly.
+- If multiple similarly sized SMD packages exist on the board, list the
+  candidate coordinates/features or ask the user to confirm before cutting the
+  lid.
+
+## 2. Tactile Buttons & Reset Pinholes
 
 - **Captive Drop-In Plungers (Preferred for Reliability):**
   - Model a separate button cap with an inner **anti-fallout flange** (`>= 1.0 mm`
@@ -20,7 +30,7 @@ status LEDs, displays, SD/microSD slots, or embossed/debossed labels.
     aligned directly over the PCB switch so a paperclip/SIM tool cannot slip
     onto nearby components.
 
-## 2. Status LEDs & Light Pipes
+## 3. Status LEDs & Light Pipes
 
 - **1.75 mm Filament Light Pipe (Best FDM Method):**
   - Model a **`1.85–1.95 mm` Ø** through-hole directly above each SMD LED;
@@ -31,7 +41,7 @@ status LEDs, displays, SD/microSD slots, or embossed/debossed labels.
     down to within `0.5 mm` of the PCB around each LED so adjacent status LEDs
     do not bleed light into each other.
 
-## 3. Displays (OLED / LCD) & microSD Slots
+## 4. Displays (OLED / LCD) & microSD Slots
 
 - **Display Windows:** Size the outer window to the **active display area +
   `0.5 mm` per side** (hiding the raw glass bezel/FPC), bevel the inner edge at
@@ -41,7 +51,7 @@ status LEDs, displays, SD/microSD slots, or embossed/debossed labels.
   plus a **`12–16 mm` wide × `3–4 mm` deep finger/nail scallop** on the outer
   wall so the card can actually be gripped and ejected.
 
-## 4. Embossed & Debossed Labels (0.4 mm Nozzle)
+## 5. Embossed & Debossed Labels (0.4 mm Nozzle)
 
 | Face Orientation | Recommended Style | Depth / Height | Min Stroke Width |
 | :--- | :--- | :---: | :---: |

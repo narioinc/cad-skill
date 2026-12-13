@@ -101,11 +101,24 @@ pcb_shape = Part.read("board.step")
 bb = pcb_shape.BoundBox
 print(f"PCB: {bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f} mm")
 
-# Save named multi-part .FCStd project
+# Check boolean interference between enclosure and EVERY placed reference component
+for comp_name, comp_shape in placed_reference_components.items():
+    for shell_name, shell_shape in [("Base", lower_shell_shape), ("Lid", lid_shape)]:
+        inter = shell_shape.common(comp_shape)
+        assert inter.Volume <= 1e-2, (
+            f"COMPONENT COLLISION [{shell_name} vs {comp_name}]: {inter.Volume:.3f} mm^3"
+        )
+
+# Save named multi-part .FCStd project INCLUDING all Reference_Components
 doc = FreeCAD.newDocument("Enclosure")
 for name, shape in [("LowerShell", lower_shell_shape), ("Lid", lid_shape)]:
     obj = doc.addObject("Part::Feature", name)
     obj.Shape = shape
+ref_grp = doc.addObject("App::DocumentObjectGroup", "Reference_Components")
+for comp_name, comp_shape in placed_reference_components.items():
+    ref_obj = doc.addObject("Part::Feature", comp_name)
+    ref_obj.Shape = comp_shape
+    ref_grp.addObject(ref_obj)
 doc.recompute()
 doc.saveAs("out/enclosure.FCStd")
 ```

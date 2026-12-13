@@ -45,6 +45,19 @@ Model insertion envelopes—not just resting component shapes:
 - **Tool Clearance:** Reserve a cylindrical keep-out zone (`8–10 mm` diameter)
   extending straight out of the enclosure above every screw boss so a driver
   shaft can reach the fastener.
+- **Actual Reference Solid Interference Check:** Whenever source STEP/STL models
+  are provided for PCBs, switches, connectors, or batteries, place them at their
+  exact mounted poses and assert `shell ∩ component_solid == 0` and
+  `lid ∩ component_solid == 0` (catches flange, pin, and boss collisions that
+  simplified box estimates miss).
+- **Iterative Edit Cleanup:** When changing a component's mounting strategy
+  (e.g., switching from a cradle to panel-mount flange screws), delete all
+  superseded pillars/retaining features and leave the mating face flat and clear
+  around the full flange and fastener nuts.
+- **No Hairline Parallel Gaps (Wall Unification):** Never place two parallel
+  internal walls or retaining lips `< 2.0 mm` apart (hairline slits fuse messily
+  in FDM). Unify them into **one shared wall** whose opposite faces retain both
+  adjacent compartments cleanly.
 - **Port & Inter-Board Cable Passage Keep-Outs (Anti-Blocking Rule):** Model a
   continuous keep-out solid for every external port tunnel and every internal
   wall cutout / inter-board wiring passage (extending from the source board

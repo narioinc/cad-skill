@@ -6,11 +6,18 @@ screws, counterbores, and heat-set inserts.
 ## 1. PCB Mounting, Keep-Outs & Component Clearances
 
 Inspect the PCB STEP/CAD file first to detect mounting holes and tall/bottom parts:
-- **No mounting holes:** Retain the board with perimeter locating bosses leaving
-  a **`0.5 mm` gap** between bosses and board edges, paired with downward lid
-  clamp ribs (crush ribs) pressing onto bare keep-out areas of the PCB.
+- **No mounting holes (Full 6-DOF Snug Cradle — No Glue, No Floating):** Never
+  leave a hole-less PCB floating on two loose rails. Constrain it on **all 3
+  axes**:
+  - `-Z`: stepped bottom ledges with an open center for underside solder pins.
+  - `±X / ±Y`: perimeter retaining walls or bosses (`0.15–0.3 mm` snug fit or
+    `0.5 mm` gap) plus a thrust backstop behind any edge-mount port.
+  - `+Z`: downward lid hold-down clamp ribs (crush ribs) landing **only** on
+    verified pad-free / component-free areas.
 - **With mounting holes:** Provide proper standoffs and hardware for **M2, M2.5,
-  or M3** **Allen Socket Head (SHCS)** or **Allen Button Head (BHCS)** screws.
+  or M3** **Allen Socket Head (SHCS)** or **Allen Button Head (BHCS)** screws
+  with **flat counterbores**. **Never default to conical countersunk screws**
+  unless the user explicitly requests them.
 - **Unknown dimensions:** If hole diameter, thread size, or preferred head style
   cannot be detected from the source files, **ask the user** before modeling.
 - **Underside Solder-Pin / SMD Clearance:** Reserve **`>= 2.5–3.5 mm`** vertical
@@ -68,5 +75,12 @@ Inspect the PCB STEP/CAD file first to detect mounting holes and tall/bottom par
 5. **Driver Access Keep-Out:** Maintain an unobstructed **`8–10 mm` diameter**
    cylinder extending straight out above every screw head for hex-key / driver
    clearance.
-6. **Top-Down Clamping Near High-Load Ports:** Never rely solely on PCB screws
-   to resist cable/antenna torque; pair with lid crush ribs and rear stop blocks.
+6. **Pad-Free Lid Clamps / Crush Ribs:** Never place lid hold-down pillars,
+   crush ribs, or standoffs on top of **solder pads, wire-termination pads
+   (e.g., power/battery pads), headers, or SMD components**. Verify every clamp
+   contact footprint against the PCB STEP/layout so it lands only on bare
+   pad-free PCB margins (`>= 1.0 mm` clear of pads/SMDs) or stops `0.2 mm` above
+   a rigid metal connector shield.
+7. **Top-Down Clamping Near High-Load Ports:** Never rely solely on PCB screws
+   to resist cable/antenna torque; pair with pad-free lid crush ribs and rear
+   stop blocks.

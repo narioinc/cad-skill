@@ -17,9 +17,12 @@ only the reference files relevant to the current design to conserve context.
 ## Workflow Gates
 
 ### Gate 1: Intake & Source Inspection
-1. **Inspect existing CAD/STEP files first.** If PCB STEP/DXF/STL files exist,
-   extract exact board outline, thickness, mounting hole coordinates/diameters,
-   and tall/protruding component envelopes before assuming any dimension.
+1. **Inspect existing CAD/STEP files first.** If PCB/component STEP/DXF/STL
+   files exist, extract exact board outlines, thicknesses, mounting hole
+   coordinates/diameters, flange footprints, and tall/protruding component
+   envelopes before assuming any dimension. For SMD targets (LEDs, buttons,
+   sensors), verify package geometry/pin count/designators—never guess by
+   approximate bounding-box size alone.
 2. **Lock an explicit coordinate datum** (e.g., PCB bottom face at `Z = PCB_Z`,
    origin at PCB center or bottom-left, `+X/+Y` port locations verified against
    the STEP bounding box) to prevent mirrored cutouts.
@@ -67,6 +70,8 @@ Read **only** the reference sheets that apply to the active design:
 ### Gate 4: Automated Verification & Export
 Before declaring a model ready:
 1. **Run automated checks in script** (see [cad-backend-patterns.md](./references/cad-backend-patterns.md)):
+   - **Placed reference solids** (every provided PCB, switch, battery STEP/STL)
+     ∩ final shell/lid volume `== 0` (catches flange/boss/pillar crashes)
    - Swept insertion path ∩ enclosure body volume `== 0`
    - All **port tunnels & inter-board wire/cable passage keep-outs** ∩ final
      shell/lid volume `== 0` (verifies no support beam, standoff, or rib blocks
@@ -79,11 +84,12 @@ Before declaring a model ready:
      linear, `<= 5°` angular), each oriented with its build-plate face on `Z = 0`
      and checked against the target printer bed volume.
    - **FreeCAD project output (`.FCStd`):** Always produce a `.FCStd` file
-     containing all named parts (natively from FreeCAD, or by importing the
-     exported STEP parts via `freecadcmd` — see
-     [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If FreeCAD
-     is not installed in the current environment, output a ready-to-run
-     `export_freecad.py` / `.FCMacro` script and note it in the summary.
+     containing all named enclosure parts **plus all provided reference
+     components** (PCBs, switches, batteries) positioned in a
+     `Reference_Components` group (natively from FreeCAD, or via `freecadcmd` —
+     see [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If
+     FreeCAD is not installed, output a ready-to-run `export_freecad.py` /
+     `.FCMacro` script and note it in the summary.
    - **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
      parts (marking each step `[VERIFIED FROM STEP]` or `[ASSUMED]`).
 3. **Report a concise verification summary:** key dimensions, clearances used,
@@ -105,8 +111,13 @@ Always enforce these unless the user specifies another process or nozzle:
   lid-split U-slots for wide side ports.
 - **Bed adhesion & strength:** `0.4 mm × 45°` bottom chamfer (elephant's foot
   relief) on bed-facing outer edges; `1.5 mm` fillets/gussets at vertical boss bases.
-- **PCB fit:** `0.5 mm` gap between boss/retaining features if the board has no
-  mounting holes; proper M2/M2.5/M3 socket or button head hardware if holes exist.
+- **Fasteners & PCB fit:** Default to **Allen Socket Head (SHCS) or Button Head
+  (BHCS) flat counterbores**—never conical countersunk screws unless explicitly
+  requested. Hole-less boards must be constrained on **all 3 axes (6-DOF)**
+  (bottom ledges + perimeter walls + thrust backstop + pad-free lid clamp ribs),
+  never left floating on rails; never place lid clamps over solder/wire pads.
+- **No hairline wall gaps:** Unify adjacent parallel internal walls or retaining
+  lips separated by `< 2.0 mm` into one shared structural wall.
 - **Chunky-cable port cutouts (default):** Always size USB/data/charging cutouts
   for **chunky cable overmolds** (e.g., `14.0 × 7.6–9.0 mm` with a `45°` outer
   flare for USB-C), NOT bare metal shell dimensions—unless the user explicitly
