@@ -180,7 +180,8 @@ Once installed, start a new session in your agentic CLI and prompt naturally—t
 1. Filled **Design Brief** (datum, detected/assumed dimensions, split strategy)
 2. Parameterized CAD script with automated **swept-volume & tool-clearance assertions**
 3. Separate per-part **STEP** + fine-tessellation **STL/3MF** files oriented on `Z = 0`
-4. **`ASSEMBLY.md`** containing the chronological **Sequence of Installation** (`[VERIFIED FROM STEP]` or `[ASSUMED]`)
+4. **FreeCAD project (`.FCStd`)** containing all named parts (or a ready-to-run `export_freecad.py` script if FreeCAD is not installed locally)
+5. **`ASSEMBLY.md`** containing the chronological **Sequence of Installation** (`[VERIFIED FROM STEP]` or `[ASSUMED]`)
 
 ---
 

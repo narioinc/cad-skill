@@ -67,11 +67,18 @@ Before declaring a model ready:
    - Tool clearance cylinders above every screw boss unobstructed
    - Manifold / watertight solid check (zero self-intersections)
    - Connector wall thickness & external wrench/plug clearance verified against PCB STEP
-2. **Export deliverables:** Separate per-part STEP + fine-tessellation STL/3MF
-   (`<= 0.05 mm` linear, `<= 5°` angular), each oriented with its build-plate
-   face on `Z = 0` and checked against the target printer bed volume, plus an
-   **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
-   parts (marking each step `[VERIFIED FROM STEP]` or `[ASSUMED]`).
+2. **Export deliverables:**
+   - Separate per-part **STEP** + fine-tessellation **STL/3MF** (`<= 0.05 mm`
+     linear, `<= 5°` angular), each oriented with its build-plate face on `Z = 0`
+     and checked against the target printer bed volume.
+   - **FreeCAD project output (`.FCStd`):** Always produce a `.FCStd` file
+     containing all named parts (natively from FreeCAD, or by importing the
+     exported STEP parts via `freecadcmd` — see
+     [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If FreeCAD
+     is not installed in the current environment, output a ready-to-run
+     `export_freecad.py` / `.FCMacro` script and note it in the summary.
+   - **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
+     parts (marking each step `[VERIFIED FROM STEP]` or `[ASSUMED]`).
 3. **Report a concise verification summary:** key dimensions, clearances used,
    print orientation, sequence of installation (highlighting any `[ASSUMED]`
    items if STEP files were not provided), and open questions.

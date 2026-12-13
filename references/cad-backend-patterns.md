@@ -70,10 +70,14 @@ for name, part in [("lower_shell", lower_shell), ("lid", lid)]:
     cq.exporters.export(part, f"out/{name}.stl", tolerance=0.05, angularTolerance=0.087)
 ```
 
-## 3. FreeCAD Python Patterns
+## 3. FreeCAD Python Patterns & Mandatory `.FCStd` Output
 
+Always deliver a `.FCStd` FreeCAD document containing all named enclosure parts
+(even when modeling in CadQuery or OpenSCAD).
+
+### Native FreeCAD Collision Check & `.FCStd` Export
 ```python
-import Part
+import FreeCAD, Part
 
 # Check boolean interference between two Part.Shape objects
 common = lower_shell_shape.common(swept_volume_shape)
@@ -83,6 +87,29 @@ assert common.Volume <= 1e-3, f"DFA COLLISION: {common.Volume:.3f} mm^3"
 pcb_shape = Part.read("board.step")
 bb = pcb_shape.BoundBox
 print(f"PCB: {bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f} mm")
+
+# Save named multi-part .FCStd project
+doc = FreeCAD.newDocument("Enclosure")
+for name, shape in [("LowerShell", lower_shell_shape), ("Lid", lid_shape)]:
+    obj = doc.addObject("Part::Feature", name)
+    obj.Shape = shape
+doc.recompute()
+doc.saveAs("out/enclosure.FCStd")
+```
+
+### Convert Exported STEP Parts to `.FCStd` (From CadQuery / OpenSCAD)
+Run with `freecadcmd export_freecad.py` (or deliver `export_freecad.py` if
+FreeCAD is not installed locally):
+```python
+import glob, os, FreeCAD, Part
+
+doc = FreeCAD.newDocument("Enclosure")
+for step_path in sorted(glob.glob("out/*.step")):
+    name = os.path.splitext(os.path.basename(step_path))[0]
+    obj = doc.addObject("Part::Feature", name)
+    obj.Shape = Part.read(step_path)
+doc.recompute()
+doc.saveAs("out/enclosure.FCStd")
 ```
 
 ## 4. OpenSCAD Patterns
