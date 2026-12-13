@@ -1,0 +1,98 @@
+---
+name: cad-skill
+description: >-
+  Plan, design, and verify 3D-printable and manufacturable CAD models and
+  electronic enclosures using scriptable CAD (CadQuery, FreeCAD, OpenSCAD).
+  Use when creating enclosures from PCB STEP/CAD files, designing mechanical
+  parts for FDM 3D printing, planning assembly sequences, or checking DFA/DFM
+  clearances, fasteners, and connector cutouts.
+---
+
+# CAD Engineering & Enclosure Design Skill
+
+Follow this workflow whenever planning or generating CAD models. Do **not**
+jump straight into geometry code—complete the planning gate first, and load
+only the reference files relevant to the current design to conserve context.
+
+## Workflow Gates
+
+### Gate 1: Intake & Source Inspection
+1. **Inspect existing CAD/STEP files first.** If PCB STEP/DXF/STL files exist,
+   extract exact board outline, thickness, mounting hole coordinates/diameters,
+   and tall/protruding component envelopes before assuming any dimension.
+2. **Lock an explicit coordinate datum** (e.g., PCB bottom face at `Z = PCB_Z`,
+   origin at PCB center or bottom-left, `+X/+Y` port locations verified against
+   the STEP bounding box) to prevent mirrored cutouts.
+3. **Ask before guessing.** If critical dimensions cannot be detected (e.g.,
+   screw size M2/M2.5/M3, fastener head type, print material, mounting style,
+   or connector protrusion), ask the user explicitly before modeling.
+4. **Fill a compact Design Brief** (see [design-brief.md](./templates/design-brief.md)):
+   - Target manufacturing process (default: FDM 3D printing, 0.4 mm nozzle)
+   - Split strategy (Top-Down Z-Stack vs. Split-Shell / Clamshell)
+   - Chronological **Sequence of Installation** (step 1 → step N, with insertion
+     vectors for every part — **STEP-verified** when CAD files exist, or
+     **best-assumption** with explicit `[ASSUMED]` tags when no STEP is provided)
+   - External mounts, serviceability needs, and thermal/RF keep-outs
+
+### Gate 2: Load Only Relevant References
+Read **only** the reference sheets that apply to the active design:
+
+| Condition / Feature in Design | Load Reference |
+| :--- | :--- |
+| Multi-part assembly, enclosure layout, wires, ports, serviceability | [planning-and-dfa.md](./references/planning-and-dfa.md) |
+| FDM 3D printing (overhangs, walls, tolerances, strength, thermals) | [fdm-dfm.md](./references/fdm-dfm.md) |
+| PCB mounting, standoffs, M2/M2.5/M3 screws, heat-set inserts | [pcb-mounting-and-fasteners.md](./references/pcb-mounting-and-fasteners.md) |
+| SMA antenna connector (edge-mount or bulkhead) / RF PCB | [connectors-sma.md](./references/connectors-sma.md) |
+| USB-C port (flush or protruding edge-mount) | [connectors-usbc.md](./references/connectors-usbc.md) |
+| Buttons, LEDs, light pipes, displays, microSD, embossed labels | [ui-and-controls.md](./references/ui-and-controls.md) |
+| O-ring sealing, IP-rated enclosures, cable glands, strain relief, barrel/RJ45 | [sealing-and-cables.md](./references/sealing-and-cables.md) |
+| Keyhole mounts, DIN rail, VESA, tripod insert, rubber feet, pin hinges | [mounting-interfaces.md](./references/mounting-interfaces.md) |
+| Fans, heatsinks, thermal pads, convection vents, or HV (>48V / AC mains) | [thermal-and-safety.md](./references/thermal-and-safety.md) |
+| Production manufacturing (CNC, injection molding, sheet metal) | [manufacturing-dfm.md](./references/manufacturing-dfm.md) |
+| Implementing STEP inspection & collision assertions in code | [cad-backend-patterns.md](./references/cad-backend-patterns.md) |
+
+### Gate 3: Parametric Modeling
+1. **Parameterize all critical dimensions at the top of the script:**
+   `NOZZLE = 0.4`, `XY_TOL = 0.3`, `WALL = 2.0` (or `1.6`/`2.4`), `PCB_GAP = 0.5`,
+   plus detected board/component coordinates.
+2. **Model external constraints before internal layout** (mounting ears, bolt
+   holes, sensor/antenna keep-outs) so internal standoffs never collide with them.
+3. **Model swept insertion volumes** for every internal part along its assembly
+   vector and subtract/check against walls, ribs, and bosses.
+
+### Gate 4: Automated Verification & Export
+Before declaring a model ready:
+1. **Run automated checks in script** (see [cad-backend-patterns.md](./references/cad-backend-patterns.md)):
+   - Swept insertion path ∩ enclosure body volume `== 0`
+   - Tool clearance cylinders above every screw boss unobstructed
+   - Manifold / watertight solid check (zero self-intersections)
+   - Connector wall thickness & external wrench/plug clearance verified against PCB STEP
+2. **Export deliverables:** Separate per-part STEP + fine-tessellation STL/3MF
+   (`<= 0.05 mm` linear, `<= 5°` angular), each oriented with its build-plate
+   face on `Z = 0` and checked against the target printer bed volume, plus an
+   **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
+   parts (marking each step `[VERIFIED FROM STEP]` or `[ASSUMED]`).
+3. **Report a concise verification summary:** key dimensions, clearances used,
+   print orientation, sequence of installation (highlighting any `[ASSUMED]`
+   items if STEP files were not provided), and open questions.
+
+---
+
+## Mandatory Baseline Invariants (FDM Default)
+
+Always enforce these unless the user specifies another process or nozzle:
+
+- **Wall thickness:** Exact multiples of `0.4 mm` nozzle (min `1.6 mm` structural;
+  min `1.2 mm` local thinned pocket/strip).
+- **Global XY clearance:** `XY_TOL = 0.3 mm` per side (`0.2–0.4 mm` range) on
+  slots, lid lips, cutouts, and nut traps.
+- **No-support geometry:** No overhangs steeper than `45°`; no flat bridges
+  `> 10 mm` (`15 mm` absolute max). Use `45°` teardrops on horizontal holes and
+  lid-split U-slots for wide side ports.
+- **Bed adhesion & strength:** `0.4 mm × 45°` bottom chamfer (elephant's foot
+  relief) on bed-facing outer edges; `1.5 mm` fillets/gussets at vertical boss bases.
+- **PCB fit:** `0.5 mm` gap between boss/retaining features if the board has no
+  mounting holes; proper M2/M2.5/M3 socket or button head hardware if holes exist.
+- **Chronological assembly:** Every part must have a collision-free insertion
+  vector (drop-in `-Z` or verified `15°–30°` tilt-in). Never require flexing
+  plastic walls to force a board past protruding ports.

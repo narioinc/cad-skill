@@ -1,0 +1,167 @@
+1) the model should provide a clean enclosure given the source boards STEP/CAD files if avaialble. 
+2) boards should fix in with a 0.5mm gap between bosses if they dont have screw holes. if they have screw holes, proper mounting mechanism with the appropriate screw dimensions should be provided. srcrew holes should support allen socket head or allen button head screws using apprtopriate sizes mke m2, m2.5, m3. if the screw dimensions  cannot be detected ask from user. 
+3) Specify a local wall-thinning pocket: Instruct the agent to cut a larger rectangular or circular relief pocket on the outside face of the enclosure centered on the connector, leaving only 1.5 mm of material for the connector barrel to pass through. use the pcb cad/step file if available to check this clearanbce 
+4) Define the outer clearance diameter: Tell the agent the relief pocket must be at least 12–14 mm wide (for standard SMA connectors) so the antenna's hex nut or knurled grip can rotate freely without hitting the pocket walls. use the pcb cad/step file if available to check this clearanbce 
+5) Set the PCB edge setback: Specify that the PCB edge must sit flush against the inner wall (or within 0.5 mm of it) on the connector side so the threads protrude fully. use the pcb cad/step file if available to check this clearanbce 
+To stop coding agents from generating impossible enclosures, force them to follow Design for Assembly (DFA) rules by explicitly modeling insertion paths in your CAD code (like OpenSCAD or CadQuery) and prompts.
+
+1. Model "Keep-Out" Swept Volumes
+
+Instead of just subtracting the component's final resting shape, instruct the agent to create and subtract an insertion envelope for every internal part.
+• Linear Drop-In: Extrude the component’s 2D footprint all the way up through the open top of the enclosure. Subtract this extended volume from all internal walls, ribs, and screw bosses.
+• Angled Insertion: If a part slides under a lip (like a USB port or battery tab), require the agent to define both the resting solid and a tilted entry solid (e.g., rotated 15°–30° along the entry vector) and verify zero boolean intersection with surrounding geometry.
+
+2. Enforce a Strict Assembly Sequence in the Prompt
+
+Agents treat placement as simultaneous unless you force a chronological build order. Add a mandatory step-by-step assembly plan to your system prompt or task specification before any geometry is generated:
+
+
+3. Mandate Automated Collision Checks
+
+If you are using scriptable CAD, have the agent write assertions directly into the script so it catches its own mistakes before you ever slice or inspect the mesh:
+• Intersection Test: Compute the boolean intersection between a component's swept insertion path and the enclosure body. Assert that the resulting volume equals 0.
+• Tool Clearance: Require a cylindrical keep-out zone above every screw boss (e.g., 8mm–10mm diameter) extending out of the enclosure so a screwdriver shaft can actually reach the fastener.
+
+4. Standardize Component Placement Strategies
+
+Tell the agent to group components by how they enter the shell:
+• Top-Down Z-Stack: All PCBs, batteries, and heavy modules must drop straight down along the Z-axis without horizontal undercuts.
+• Split-Shell / Clamshell: If ports or switches must protrude through side walls, force the agent to place the parting line directly through the center of those cutouts rather than asking you to flex plastic walls outward to snap a board in.
+
+
+
+Wire Routing & Bend Radius
+
+Agents love placing connectors flush against walls or cramming PCBs side-by-side without leaving room for plugs and cables.
+• Plug Clearance: Require a keep-out zone extending 15mm–25mm out from every JST, Dupont, or USB header so the connector housing can actually plug in.
+• Wire Channels: Mandate explicit routing troughs or cable tie-down loops so wires don't get pinched when the lid closes.
+• Bend Radius: Prevent sharp 90° turns near solder joints by enforcing smooth routing paths.
+
+
+
+Tolerances & Thermal/Material Fit
+
+In CAD, a 20.0mm cube fits inside a 20.0mm hole; in reality, it won't budge.
+• XY Clearance: Force a global clearance parameter (typically 0.2mm–0.4mm per side for FDM printing) applied to all PCB slots, snap-fits, and lid joints.
+• Corner Reliefs (Dog-bones): Sharp internal 90° corners round slightly when printed or milled; add tiny corner cutouts so square PCBs sit flat.
+• Heat & Airflow: If housing power regulators, compute modules, or batteries, require ventilation slots or thermal gaps so trapped heat doesn't warp low-temp plastics like PLA.
+
+3. Design for Manufacturing (DFM / 3D Printing)
+
+Agents frequently generate floating geometry or weak features that snap during assembly.
+• Print Orientation & Overhangs: Specify the build plate face upfront and ban overhangs steeper than 45° (or bridges longer than 15mm) to eliminate internal support material that is hard to remove.
+• Layer-Line Strength: Snap-fit clips or tall thin screw bosses printed vertically will shear along layer lines. Instruct the agent to add fillets/gussets at the base of every vertical post.
+• Wall Thickness Multiples: Set wall thicknesses to exact multiples of your nozzle diameter (e.g., 1.6mm or 2.4mm for a 0.4mm nozzle) to prevent weak infill gaps inside thin walls.
+
+4. Fastener Mechanics
+
+Agents often just poke a plain cylinder into a wall and call it a screw hole.
+• Heat-Set Inserts vs. Self-Tapping: Specify exact hole diameters and depths (e.g., 4.0mm wide by 5.0mm deep for M3 brass inserts, including a sacrificial bottom pocket for melted plastic).
+• Through-Hole vs. Threaded: Ensure the lid/top shell has a slightly oversized clearance hole (e.g., 3.2mm for M3) so the screw pulls the two halves together rather than binding in the top piece.
+• Countersinks: Add counterbores or chamfers so screw heads sit flush and don't snag on external surfaces.
+
+
+
+Serviceability & Real-World Interaction
+
+An enclosure has to survive being opened, mounted, and used.
+• Pry Slots: If using a snap-fit lid, include a small 1mm–2mm fingernail or flathead-screwdriver notch along the seam so you don't destroy the case trying to open it.
+• Sensor & Antenna Isolation: Keep structural ribs, metal screws, and thick walls clear of optical lenses, LiDAR fields of view, and onboard PCB antennas.
+• External Mounting: Require mounting ears, zip-tie slots, or recessed bolt holes before internal layout begins so structural mounts don't collide with internal standoffs.
+
+
+
+1. Bulkhead vs. Edge-Mount Assembly Strategy
+
+How the SMA attaches to the board dictates your entire enclosure split in FreeCAD:
+• Edge-Mount SMA (Soldered directly to PCB): You cannot drop the PCB straight down (-Z) into a solid box if the threaded barrel sticks out through a side hole.
+	• FreeCAD Rule: Place the parting line (split plane) directly through the Z-center of the SMA barrel, OR create a U-shaped drop-in slot from the top edge that the lid closes off.
+• Bulkhead SMA (Pigtail / U.FL to Panel-Mount): The connector mounts to the enclosure wall independently of the PCB.
+	• FreeCAD Rule: Model the bulkhead hole with a D-flat (anti-rotation flat) matching the SMA thread profile (typically 6.35mm / 1/4"-36 diameter with a 5.5mm flat) so the connector doesn't spin when you tighten the antenna.
+
+2. Wrench & Hex Nut Clearance
+
+Agents almost always make the cutout just wide enough for the threads, forgetting the hex nut and washer on the outside—or the bulkhead nut on the inside.
+• External Hex Nut Pocket: Standard SMA hex nuts are 8mm across the flats (~9.2mm point-to-point). Require a recessed circular or hexagonal counterbore around the external hole at least 11mm–12mm in diameter so an open-end wrench or socket can actually grip and tighten the nut.
+• Thread Engagement Depth: Wall thickness at the SMA boss must be under 2.5mm–3.0mm (depending on the barrel length) so at least 3–4 full threads protrude outside for the antenna nut to bite.
+
+3. Torque & Strain Relief
+
+Tightening a coaxial cable or heavy antenna puts massive rotational torque directly onto tiny PCB solder pads.
+• PCB Clamping: Do not rely on the SMA barrel to hold the board in place. Force the FreeCAD script to generate top-down lid ribs (crush ribs) that press firmly onto the bare PCB edges right behind the SMA connector.
+• Boss Reinforcement: Add gussets or thicken the wall locally around a bulkhead hole so tightening the nut doesn't crack 3D-printed layer lines.
+
+4. Coaxial Pigtail Bend Radius (For U.FL / IPEX Boards)
+
+If your PCB uses a tiny U.FL/IPEX jack wired to a bulkhead SMA:
+• Minimum Bend Radius: Coax cables (like RG178 or RG316) kink and lose signal if bent sharply. Enforce a 15mm–20mm unobstructed keep-out sphere behind the bulkhead SMA and directly above the U.FL connector.
+• Z-Height Clearance: U.FL plugs pop off easily if touched by a lid or wire bundle. Keep a minimum 5mm vertical clearance above the U.FL plug.
+
+5. RF & Grounding Isolation
+
+• Plastic Wall Detuning: Keep thick PLA/PETG walls at least 2mm–3mm away from any adjacent PCB trace antennas, and never route metal screws parallel to the SMA feedline.
+• Grounding Access: If your RF board requires the SMA body to ground against a metal chassis or copper tape shield, ensure the inner wall around the hole is completely flat (no fillets or recessed steps).
+
+FDM 3D PRINTING CONSTRAINTS (MANDATORY):
+1. Nozzle & Walls: Assume 0.4mm nozzle. All vertical walls must be multiples of 0.4mm (minimum 1.6mm).
+2. No Overhangs > 45°: Never generate flat horizontal bridges > 10mm. Convert side-wall circular holes (SMA, screws) to 45° teardrops at the top. Split wide ports (USB-C) at the lid parting line as open U-slots.
+3. Clearances: Apply global XY_TOLERANCE = 0.3mm to all PCB slots, lid lips, and nut traps.
+4. Bed Adhesion & Strength: Add a 0.4mm 45° bottom chamfer (elephant's foot relief) to all bed-facing outer edges. Add 1.5mm fillets at the base of all vertical screw bosses and PCB standoffs.
+5. Assembly Swept Volume: Verify every internal component can enter along its assembly vector without intersecting walls, bosses, or adjacent parts.
+
+
+
+Solve the "Protrusion Insertion Trap" (DFA)
+
+If the metal USB-C tongue sticks out 1.5mm–2.5mm past the PCB edge to reach the outside of the wall, you cannot drop the PCB straight down (-Z) into a solid box.
+• Split-Wall U-Slot (Best for FDM): Place the lid parting line right along the top edge (or centerline) of the USB-C port. The lower shell gets an open-top U-slot (9.0mm wide), allowing the PCB and protruding port to drop straight down (-Z). A downward tongue on the lid closes the top of the slot when bolted shut—completely eliminating overhangs and bridge drooping.
+• Angled Tilt-In (If a Solid Wall is Mandatory): Keep at least 15mm of unobstructed floor space behind the PCB and limit standoff heights so you can tilt the board at 20°, slide the protruding USB-C nose into the wall cutout first, and then pivot the back of the PCB down onto its rear standoffs.
+
+2. Match Wall Thickness to Protrusion Length (No Stepped Pocket Needed)
+
+Because the USB-C shell already extends outward, you don't need the deep outer counterbore—provided the wall is thin enough.
+• Local Wall Thinning: If your main enclosure walls are 2.4mm or 3.2mm thick for strength, locally pocket/thin the inside face around the USB-C port down to 1.2mm or 1.6mm (exact multiples of a 0.4mm nozzle) so the metal USB-C lip sits flush with—or 0.2mm proud of—the outer wall surface.
+• No Thin "Floating" Strips: If the port sits close to the bottom floor or top rim, ensure any remaining plastic strip above or below the cutout is at least 1.2mm (3 perimeters) thick, otherwise it will delaminate or snap when you unplug a stiff cable.
+
+3. Prevent Solder-Pad Rip-Off (Mechanical Backing)
+
+Flush-mounted USB-C ports take heavy upward/downward leverage every time a cable gets yanked. In a 3D-printed case, relying on the thin plastic cutout perimeter alone will eventually crack the layer lines or tear the port off the PCB.
+• Rear PCB Stop Block: Model a solid vertical block or rib immediately behind the USB-C housing (0.1mm gap) so insertion forces push directly into the 3D-printed floor/wall rather than stressing the PCB mounting screws.
+• Top Clamp Rib (Crush Rib): Add a downward rib on the underside of the lid that presses onto the bare PCB surface directly behind the USB-C connector when the lid is screwed down, pinning the port against vertical levering forces.
+
+4. Exact FDM Cutout Geometry
+
+• Pill / Stadium Shape: Cut a 9.0mm × 3.2mm stadium shape (1.6mm end radii) around the 8.4mm × 2.6mm metal shell. That 0.3mm per-side gap prevents first-layer bulge or outer-wall seam blobs from binding against the metal shell.
+• Outer Entry Chamfer: Add a 0.4mm × 45° chamfer on the outside edge of the cutout so bulky USB-C cable overmolds sit cleanly against the flat outer wall without catching on a sharp printed edge.
+
+
+To make a U-slot work reliably for an SMA connector in FreeCAD, enforce these four 3D-printing rules:
+
+1. Cut the U-Slot to the SMA Barrel Diameter (Not the Hex Nut)
+
+• Slot Width: Standard SMA threads (1/4"-36) measure 6.35mm across the peaks. Cut the vertical U-slot to 6.7mm wide (6.35mm + 0.35mm FDM XY clearance) with a semicircular bottom cradle (3.35mm radius) that matches the exact Z-center height of the SMA barrel.
+• Why: The narrow barrel drops straight down into the U-slot from the top. Once installed, you thread the external hex nut and lock washer onto the protruding barrel from the outside—which traps the connector axially against the outer wall.
+
+2. Design a Locking Lid Tongue (With Z-Clearance)
+
+• Downward Tongue: Extend a matching tab down from the lid that fills the top half of the U-slot and ends in an inverted semicircular arc (3.35mm radius) cradling the top of the SMA threads.
+• Print & Fit Tolerance: Leave a 0.2mm radial gap between the lid's semicircular arc and the top of the SMA threads, and a 0.25mm side gap between the lid tongue and the U-slot walls. If the tongue binds against the threads, the lid won't sit flush against the main enclosure rim.
+
+3. Add a Rear Anti-Rotation & Thrust Block
+
+Without a closed D-flat hole, tightening an antenna onto an edge-mount SMA will try to twist the connector and rip the solder pads off the PCB.
+• Square Body Pocket: Most edge-mount SMAs have a square brass base (~6.35mm × 6.35mm or 7.0mm × 7.0mm) right behind the threaded barrel where the legs solder onto the PCB.
+• Anti-Torque Cradle: Model a tight pocket (square_width + 0.3mm) on the inside of the wall that hugs the flat sides of the SMA's square brass base. When you tighten the antenna, the flat brass sides push against the 3D-printed pocket walls instead of twisting the PCB solder joints.
+• PCB Clamp Rib: Add a small downward rib on the lid that presses onto the bare PCB right behind the SMA body when bolted down.
+
+4. Keep External Hex Nut Clearance & Wall Thickness
+
+• Wall Thickness: Keep the wall around the U-slot between 2.0mm and 2.4mm thick (5–6 nozzle perimeters). Thicker walls won't leave enough exposed threads for the external hex nut and antenna; thinner walls will flex when you tighten the nut.
+• External Wrench Relief: Ensure no external ribs, screw bosses, or lid overhangs sit within a 12mm diameter circle centered on the SMA barrel so an 8mm open-end wrench can spin freely when tightening the hex nut.
+
+
+
+
+
+
+

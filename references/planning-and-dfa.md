@@ -1,0 +1,78 @@
+# Planning & Design for Assembly (DFA)
+
+Load this reference when laying out enclosures, multi-part assemblies, wire
+routing, or serviceable housings.
+
+## 1. Chronological Sequence of Installation (Mandatory Plan & Deliverable)
+
+Never treat component placement as simultaneous. Define a numbered **Sequence
+of Installation** in the design brief before writing CAD geometry, and export
+it as **`ASSEMBLY.md`** alongside the final CAD files:
+1. **Include every part in order:** heat-set inserts/nut traps, captive buttons
+   & light pipes, PCBs, batteries, internal cables/coax pigtails, gaskets/O-rings,
+   lid, fasteners, and external hardware (SMA hex nuts, cable glands, rubber feet).
+2. **Specify per step:** target part, **insertion vector** (e.g., `-Z` drop-in
+   or `20°` tilt-in along `+X`), required fastener/tool, and any retention/torque
+   check.
+3. **Tag basis explicitly:**
+   - **STEP files provided:** Derive exact geometry/vectors from the STEP models
+     and tag steps `[VERIFIED FROM STEP]`.
+   - **No STEP files provided:** Generate a **Best-Assumption Sequence of
+     Installation** and tag every assumed dimension or feature explicitly
+     (e.g., `[ASSUMED: 1.6 mm PCB, M3×8 SHCS, 2.0 mm USB-C protrusion]`) so the
+     user can verify assumptions before printing or fabricating.
+4. Verify each step is physically possible with all earlier parts installed.
+
+## 2. Component Placement & Split Strategies
+
+Group components by how they enter the shell:
+
+| Strategy | When to Use | Rule |
+| :--- | :--- | :--- |
+| **Top-Down Z-Stack** | Boards, batteries, and modules without side protrusions (or with U-slots) | All parts drop straight down along `-Z` with zero horizontal undercuts. |
+| **Split-Shell / Clamshell** | Side-protruding ports, switches, or barrels | Place the parting line through the Z-center (or top edge) of the cutouts. Never require flexing enclosure walls to snap a board in. |
+| **Angled Tilt-In** | Solid side wall is mandatory with a protruding port | Reserve `>= 15 mm` unobstructed floor space behind the PCB and limit rear standoff height so the board can tilt `15°–30°`, engage the port cutout, and pivot flat. |
+
+## 3. Swept-Volume Keep-Outs & Collision Assertions
+
+Model insertion envelopes—not just resting component shapes:
+- **Linear Drop-In:** Extrude each internal part's 2D footprint all the way up
+  through the open top of the shell. Assert boolean intersection with all walls,
+  ribs, and screw bosses equals `0`.
+- **Angled Insertion:** Model both the resting solid and a tilted entry solid
+  (rotated `15°–30°` along the entry vector). Assert zero boolean intersection
+  with surrounding geometry.
+- **Tool Clearance:** Reserve a cylindrical keep-out zone (`8–10 mm` diameter)
+  extending straight out of the enclosure above every screw boss so a driver
+  shaft can reach the fastener.
+
+## 4. Wire Routing, Plugs & Bend Radius
+
+- **Plug Clearance:** Reserve `15–25 mm` unobstructed keep-out directly in front
+  of every JST, Dupont, or USB internal header so plugs can mate and unmate.
+- **Wire Channels:** Include explicit routing troughs or cable tie-down loops so
+  wires cannot be pinched by the lid rim or crush ribs.
+- **Bend Radius:** Avoid sharp `90°` bends near solder joints; provide smooth
+  routing paths with gradual radii.
+
+## 5. Serviceability, External Mounts & Keep-Outs
+
+Design external interfaces **before** internal standoffs:
+- **External Mounting:** Place mounting ears, zip-tie slots, or recessed bolt
+  holes first so structural mounts never collide with internal PCB bosses.
+- **Pry Slots:** For snap-fit lids, add a `1–2 mm` fingernail or flathead
+  screwdriver notch along the seam for non-destructive opening.
+- **Sensor & Antenna Isolation:** Keep structural ribs, metal fasteners, and
+  thick plastic walls clear of optical lenses, LiDAR fields of view, and onboard
+  PCB trace antennas (`>= 2–3 mm` away from trace antennas).
+
+## 6. Tolerance Stackup & Datum Chain
+
+Do not calculate clearances in isolation—account for cumulative stackup
+(`floor → standoff → PCB → connector → lid`):
+- **FR4 PCB Variance:** Standard `1.6 mm` PCBs vary by **`±10%` (`±0.16 mm`)**,
+  and soldered connector heights vary by `±0.2 mm`.
+- **Anchor to PCB Datum:** Dimension all side-wall port cutouts and lid crush
+  ribs relative to the **PCB datum**, not the enclosure floor.
+- **Compliance Margin:** Leave `0.2–0.3 mm` compliance (or compressible foam)
+  on clamping features so a `1.75 mm` PCB never prevents the lid from seating.
