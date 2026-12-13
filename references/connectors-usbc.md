@@ -9,21 +9,39 @@ file if available.
 When the metal USB-C shell protrudes `1.5–2.5 mm` past the PCB edge, the board
 cannot drop straight down (`-Z`) into a closed side wall:
 - **Split-Wall U-Slot (Preferred for FDM):** Place the lid parting line along
-  the top edge (or centerline) of the USB-C port. Cut an open-top **`9.0 mm`
-  wide U-slot** in the lower shell so the PCB drops straight down (`-Z`). Close
-  the top of the slot with a downward **lid tongue** (`0.25 mm` side gap) —
-  this also eliminates bridge droop.
+  the top edge (or centerline) of the USB-C port. Cut an open-top **`14.0 mm`
+  wide U-slot** (chunky-cable default; or merged width for close-pitch dual
+  ports; `9.0 mm` only if tight bezel requested on a proud protruding shell) in
+  the lower shell so the PCB drops straight down (`-Z`). Close the top of the
+  slot with a downward **lid tongue** (`0.25 mm` side gap) — this also
+  eliminates bridge droop.
 - **Angled Tilt-In (Only if a Solid Wall Is Mandatory):** Reserve **`>= 15 mm`**
   unobstructed floor space behind the PCB and limit rear standoff heights so the
   board can tilt `20°`, insert the USB-C nose into the cutout, and pivot flat.
 
-## 2. Exact FDM Cutout Geometry
+## 2. Default Chunky-Cable Cutout & Dual-Port Merging
 
-- **Pill / Stadium Cutout:** **`9.0 mm × 3.2 mm`** (`1.6 mm` end radii) around
-  a standard `8.4 mm × 2.6 mm` metal USB-C shell (`0.3 mm` per-side clearance
-  for seam blobs and first-layer bulge).
-- **Outer Entry Chamfer:** Add a **`0.4 mm × 45°` chamfer** around the outer
-  cutout edge so bulky USB-C cable overmolds seat cleanly without catching.
+Most dev boards (ESP32, TP4056, Raspberry Pi, etc.) have flush or slightly
+recessed USB-C sockets where a tight bare-shell cutout (`9.0 × 3.2 mm`) blocks
+thick braided/PD cable overmolds (`12–14 mm × 7–8.5 mm`):
+
+- **Default Single USB-C Cutout (Chunky-Cable Ready):** Cut a **`14.0 × 7.6–9.0 mm`**
+  stadium/rounded-rectangle opening (`R = 3.0–3.8 mm` ends) with a **`45°` outer
+  chamfered flare** (expanding to `~16.4 × 10.0 mm` at the outer wall face) so
+  thick braided and PD plugs seat completely without hitting the wall.
+- **Close-Pitch Dual USB-C (e.g., ESP32-S3 Dev Boards):** When two USB-C ports
+  sit closer than `overmold_width + 2.0 mm` (e.g., `~11.9 mm` center-to-center),
+  **merge them into one unified stadium opening** (`pitch + 13.5–14.0 mm` wide ×
+  `7.6–9.0 mm` tall, e.g., `25.4 × 7.6 mm`) with a **`45°` outer chamfered
+  flare**. Never leave a fragile `< 2.0 mm` plastic sliver between ports.
+- **Tight Shell-Hugging Cutout (Opt-In Only):** Only use a tight **`9.0 × 3.2 mm`**
+  (`1.6 mm` end radii) cutout with `0.4 mm × 45°` outer chamfer when the metal
+  USB-C tongue protrudes proud of the outer wall **and** the user explicitly
+  wants a tight bezel fit.
+- **External Keep-Out Zone:** Keep lid overhangs, ribs, mounting ears, and screw
+  bosses outside a **`15.0 × 10.0 mm`** clear zone centered on the port, with
+  **`>= 25–30 mm`** straight external exit clearance for stiff cable strain
+  reliefs.
 
 ## 3. Wall Thickness & Structural Backing
 

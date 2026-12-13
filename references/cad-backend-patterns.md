@@ -9,10 +9,11 @@ and clearance assertions before exporting STEP/STL.
 ```text
 1. Parameters block (NOZZLE, XY_TOL, WALL, board & fastener dims)
 2. Source STEP/DXF import & bounding-box/hole extraction (if available)
-3. Keep-out & swept-insertion volume definitions
-4. Enclosure lower shell + lid geometry
-5. Automated DFA/DFM assertions (fail fast on any collision)
-6. Export STEP + build-plate-oriented STL/3MF
+3. Keep-out solids: swept insertion, port tunnels, inter-board cable passages, tool cylinders
+4. Structural geometry: union walls, floor, standoffs, support beams, ledges, ribs
+5. Subtract ALL port cutouts & cable-passage keep-outs LAST (prevents supports blocking cutouts)
+6. Automated DFA/DFM assertions (fail fast on any collision or blocked passage)
+7. Export per-part STEP + fine STL/3MF (Z=0) + FreeCAD .FCStd + ASSEMBLY.md
 ```
 
 ## 2. CadQuery Patterns (Recommended for CLI Agents)
@@ -42,6 +43,18 @@ pcb_swept = (
     .extrude(ENCLOSURE_H + 20.0)
 )
 assert_no_interference(lower_shell, pcb_swept, "PCB -Z drop-in")
+
+# Example: inter-board cable passage & port tunnel keep-out (must be clear of all supports/ribs)
+cable_passage_keepout = (
+    cq.Workplane("YZ")
+    .workplane(offset=DIVIDER_X - 10.0)
+    .center(PASSAGE_Y, PASSAGE_Z)
+    .rect(PASSAGE_W, PASSAGE_H)
+    .extrude(20.0)  # Spans fully through divider wall + both board compartments
+)
+# Always subtract keep-outs AFTER unioning support beams/standoffs, then assert:
+assert_no_interference(lower_shell, cable_passage_keepout, "Inter-board cable passage")
+assert_no_interference(lid, cable_passage_keepout, "Lid vs cable passage")
 
 # Example: 10 mm screwdriver shaft clearance above a screw boss at (bx, by, bz)
 driver_keepout = (
@@ -121,10 +134,26 @@ and verify the resulting mesh has zero triangles / empty geometry):
 ```openscad
 check_collisions = false;
 
+module lower_shell() {
+    // Always wrap walls + support beams + standoffs + ribs inside ONE top-level
+    // difference() so port cutouts and cable passages are subtracted LAST.
+    difference() {
+        union() {
+            outer_walls_and_floor();
+            internal_divider_walls();
+            pcb_support_beams_and_standoffs();
+            stiffening_ribs();
+        }
+        all_port_cutouts();
+        all_interboard_cable_passages();
+    }
+}
+
 module collision_check() {
-    intersection() {
-        lower_shell();
-        pcb_swept_volume();
+    union() {
+        intersection() { lower_shell(); pcb_swept_volume(); }
+        intersection() { lower_shell(); all_interboard_cable_passages(); }
+        intersection() { lower_shell(); all_port_cutouts(); }
     }
 }
 

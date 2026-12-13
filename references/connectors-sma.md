@@ -45,10 +45,12 @@ barrel Z-center:
   at the barrel is **`1.5 mm`** (pocketed) or **`2.0–2.4 mm`** (U-slot; hard max
   `< 2.5–3.0 mm`), ensuring at least **3–4 full threads** protrude outside.
 - **Outer Clearance Diameter:** The external relief pocket / unobstructed zone
-  must be **`12–14 mm` in diameter** (`11–12 mm` absolute minimum) centered on
-  the SMA barrel so an `8 mm` across-flats hex nut (`~9.2 mm` point-to-point),
-  open-end wrench, or knurled antenna grip rotates freely without hitting walls,
-  ribs, or lid overhangs.
+  must be **`12–14 mm` in diameter** (`11–12 mm` absolute minimum; **`16 mm` Ø**
+  if using chunky hinged rubber-ducky antenna bases or thick RG58/LMR-240 coax
+  boots) centered on the SMA barrel so an `8 mm` across-flats hex nut
+  (`~9.2 mm` point-to-point), open-end wrench, or knurled antenna grip rotates
+  freely without hitting walls, ribs, or lid overhangs. Reserve **`>= 25–35 mm`**
+  straight external clearance behind thick coax strain-relief boots.
 
 ## 3. RF & Grounding Isolation
 

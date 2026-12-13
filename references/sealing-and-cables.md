@@ -28,15 +28,32 @@ cable exits, cable glands, DC barrel jacks, RJ45, or screw terminals.
   - Reserve wrench clearance (`>= nut_across_corners + 4 mm`) around the outer
     boss and `>= 20 mm` internal clearance behind the locknut.
 
-## 3. Common Auxiliary Power & Data Ports
+## 3. Chunky Cable Overmolds & Auxiliary Port Clearances
 
-- **DC Barrel Jack (5.5 × 2.1 mm):** Standard plug overmolds are **`10–12 mm` Ø**.
-  If the jack is recessed inside a thick wall, counterbore the outer face to
-  **`>= 13 mm` Ø** (leaving `<= 1.6 mm` wall around the jack nose) so the plug
-  seats fully.
-- **RJ45 / Ethernet:** Cut **`16.5 × 14.0 mm`** around a standard `16.0 × 13.5 mm`
-  jack (use lid-split U-slot or bridge check) and leave **`>= 4 mm` clearance**
-  above/below the latch tab so a finger can depress the release clip.
+Never size recessed cutouts or port spacing to the bare metal connector shell
+alone—always model the **chunky cable overmold envelope** so thick braided or
+molded plugs seat fully and adjacent cables do not collide:
+
+| Connector | Nominal Shell Cutout | Chunky Overmold Relief Pocket | Notes |
+| :--- | :---: | :---: | :--- |
+| **USB-C** | `9.0 × 3.2 mm` | **`14.0 × 9.0 mm`** (`R=3 mm`) | Needed whenever metal lip is recessed |
+| **USB-A** | `13.2 × 5.8 mm` | **`18.0 × 11.0 mm`** | Allow `>= 30 mm` external cable exit |
+| **Micro-USB** | `8.0 × 3.2 mm` | **`13.0 × 8.5 mm`** | Common thick power-bank/charger boots |
+| **HDMI (Full)** | `15.0 × 5.5 mm` | **`22.0 × 13.0 mm`** | Heavy shielded cables need `>= 40 mm` bend exit |
+| **Micro-HDMI** | `7.2 × 3.4 mm` | **`13.0 × 8.5 mm`** | Fragile port—never let boot hit wall |
+| **DC Barrel (5.5×2.1)** | `9.0 mm` Ø | **`13.5–14.0 mm` Ø** | Leave `<= 1.6 mm` inner wall so plug seats |
+| **3.5 mm TRS Audio** | `6.5 mm` Ø | **`11.0–12.0 mm` Ø** | Accommodates chunky molded/metal plugs |
+| **RJ45 / Ethernet** | `16.5 × 14.0 mm` | **`20.0 × 18.0 mm`** | Keep `>= 4–5 mm` finger space for snagless latch |
+
+- **Close-Pitch / Adjacent-Port Merging:** Keep **`>= 2.0 mm`** solid wall
+  between neighboring **overmold relief envelopes** (not just metal shells).
+  When two adjacent ports are closer than `overmold_width + 2.0 mm` (e.g., dual
+  USB-C on an ESP32-S3), **merge them into a single unified stadium opening**
+  with a `45°` outer chamfered flare rather than leaving a fragile thin sliver.
+  Keep mounting ears, screw bosses, and lid lips outside every overmold envelope.
+- **External Cable Bend Clearance:** Reserve **`>= 25–40 mm`** straight
+  unobstructed exit space outside external ports (more for stiff HDMI/coax/AC
+  cords) before any wall, mounting bracket, or DIN rail obstruction.
 - **PCB Screw Terminals (Phoenix / Pluggable):** Align **`4.5–5.5 mm` Ø**
   vertical screwdriver access holes directly over every terminal screw, and
   reserve **`>= 15 mm`** clearance in front of the wire-entry side.

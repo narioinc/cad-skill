@@ -45,7 +45,7 @@ Read **only** the reference sheets that apply to the active design:
 | SMA antenna connector (edge-mount or bulkhead) / RF PCB | [connectors-sma.md](./references/connectors-sma.md) |
 | USB-C port (flush or protruding edge-mount) | [connectors-usbc.md](./references/connectors-usbc.md) |
 | Buttons, LEDs, light pipes, displays, microSD, embossed labels | [ui-and-controls.md](./references/ui-and-controls.md) |
-| O-ring sealing, IP-rated enclosures, cable glands, strain relief, barrel/RJ45 | [sealing-and-cables.md](./references/sealing-and-cables.md) |
+| O-ring sealing, cable glands, strain relief, chunky cable overmolds (HDMI/USB-A/barrel/RJ45/audio) | [sealing-and-cables.md](./references/sealing-and-cables.md) |
 | Keyhole mounts, DIN rail, VESA, tripod insert, rubber feet, pin hinges | [mounting-interfaces.md](./references/mounting-interfaces.md) |
 | Fans, heatsinks, thermal pads, convection vents, or HV (>48V / AC mains) | [thermal-and-safety.md](./references/thermal-and-safety.md) |
 | Production manufacturing (CNC, injection molding, sheet metal) | [manufacturing-dfm.md](./references/manufacturing-dfm.md) |
@@ -57,13 +57,20 @@ Read **only** the reference sheets that apply to the active design:
    plus detected board/component coordinates.
 2. **Model external constraints before internal layout** (mounting ears, bolt
    holes, sensor/antenna keep-outs) so internal standoffs never collide with them.
-3. **Model swept insertion volumes** for every internal part along its assembly
-   vector and subtract/check against walls, ribs, and bosses.
+3. **Model swept insertion & passage keep-out volumes** for every internal part,
+   port tunnel, and inter-board cable/wire cutout.
+4. **Enforce boolean order (cutouts LAST):** Union all structural geometry
+   (walls, standoffs, support beams, ledges, ribs, bosses) **before**
+   subtracting port openings and internal cable-passage keep-outs—so no support
+   beam or rib can ever block a cutout.
 
 ### Gate 4: Automated Verification & Export
 Before declaring a model ready:
 1. **Run automated checks in script** (see [cad-backend-patterns.md](./references/cad-backend-patterns.md)):
    - Swept insertion path ∩ enclosure body volume `== 0`
+   - All **port tunnels & inter-board wire/cable passage keep-outs** ∩ final
+     shell/lid volume `== 0` (verifies no support beam, standoff, or rib blocks
+     any cutout or wiring tunnel)
    - Tool clearance cylinders above every screw boss unobstructed
    - Manifold / watertight solid check (zero self-intersections)
    - Connector wall thickness & external wrench/plug clearance verified against PCB STEP
@@ -100,6 +107,15 @@ Always enforce these unless the user specifies another process or nozzle:
   relief) on bed-facing outer edges; `1.5 mm` fillets/gussets at vertical boss bases.
 - **PCB fit:** `0.5 mm` gap between boss/retaining features if the board has no
   mounting holes; proper M2/M2.5/M3 socket or button head hardware if holes exist.
+- **Chunky-cable port cutouts (default):** Always size USB/data/charging cutouts
+  for **chunky cable overmolds** (e.g., `14.0 × 7.6–9.0 mm` with a `45°` outer
+  flare for USB-C), NOT bare metal shell dimensions—unless the user explicitly
+  requests a tight flush fit on a proud protruding shell. Merge close-pitch dual
+  ports (e.g., ESP32-S3 dual USB-C) into one unified stadium opening whenever
+  the plastic bridge between overmolds would be `< 2.0 mm`.
+- **Unobstructed cutouts & cable passages:** Subtract all port openings and
+  inter-board cable/wire pass-throughs **after** unioning all support beams,
+  standoffs, and ribs, and assert zero intersection with their keep-out volumes.
 - **Chronological assembly:** Every part must have a collision-free insertion
   vector (drop-in `-Z` or verified `15°–30°` tilt-in). Never require flexing
   plastic walls to force a board past protruding ports.

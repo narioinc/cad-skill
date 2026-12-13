@@ -45,15 +45,28 @@ Model insertion envelopes—not just resting component shapes:
 - **Tool Clearance:** Reserve a cylindrical keep-out zone (`8–10 mm` diameter)
   extending straight out of the enclosure above every screw boss so a driver
   shaft can reach the fastener.
+- **Port & Inter-Board Cable Passage Keep-Outs (Anti-Blocking Rule):** Model a
+  continuous keep-out solid for every external port tunnel and every internal
+  wall cutout / inter-board wiring passage (extending from the source board
+  compartment, through the divider wall, into the destination compartment).
+  **Always union all support beams, ledges, ribs, and standoffs first, then
+  subtract all port and cable-passage keep-outs LAST**, and assert zero boolean
+  intersection against the final lower shell and lid so a support beam can
+  never block a cable cutout.
 
-## 4. Wire Routing, Plugs & Bend Radius
+## 4. Wire Routing, Plugs & Chunky Cable Clearances
 
-- **Plug Clearance:** Reserve `15–25 mm` unobstructed keep-out directly in front
-  of every JST, Dupont, or USB internal header so plugs can mate and unmate.
+- **Internal Plug Clearance:** Reserve `15–25 mm` unobstructed keep-out directly
+  in front of every JST, Dupont, or USB internal header so plugs can mate/unmate.
+- **External Chunky-Cable Overmold Keep-Outs:** Model an external overmold
+  keep-out box/cylinder for every side-wall port (see
+  [sealing-and-cables.md](./sealing-and-cables.md)) and assert zero collision
+  against lid lips, mounting ears, ribs, and adjacent plugs.
 - **Wire Channels:** Include explicit routing troughs or cable tie-down loops so
   wires cannot be pinched by the lid rim or crush ribs.
 - **Bend Radius:** Avoid sharp `90°` bends near solder joints; provide smooth
-  routing paths with gradual radii.
+  routing paths with gradual radii (and `25–40 mm` straight exit outside stiff
+  external cables).
 
 ## 5. Serviceability, External Mounts & Keep-Outs
 
