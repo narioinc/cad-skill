@@ -2,12 +2,18 @@
 
 Fill this brief before writing any CAD geometry code. Keep it concise.
 
-## 1. Project & Manufacturing Target
+## 1. Project, Component Audit & Manufacturing Target
 - **Project:** `<name>`
 - **CAD Backend:** `<CadQuery | FreeCAD | OpenSCAD>`
 - **Process / Material:** `FDM 3D Print | 0.4 mm nozzle | <PLA / PETG / ASA>`
 - **Source Files:** `<PCB .step / .dxf / manual dimensions>`
-- **Open Questions for User:** `<none, or list missing dims: screw size, head style, protrusion, mounts>`
+- **Clarified Decisions (Recursive Gate 1 Q&A):**
+  - **RF / Antenna:** `<onboard antenna keep-out | external SMA bulkhead / edge-mount on face ...>`
+  - **Closure & Fasteners:** `<M2/M2.5/M3 SHCS/BHCS + heat-set inserts / hex nuts / self-tapping | snap-on lid + pry slot>`
+  - **Battery & Power:** `<none | cell type & exact L×W×T, placement (stacked vs side-by-side), charger port, power switch>`
+  - **User Access / Controls:** `<ports, BOOT/RST buttons, status LEDs, display, SD slot, engraving>`
+  - **Mounting & Environment:** `<desk/feet | wall keyhole | DIN | VESA | vented / sealed>`
+- **Remaining Open Questions / Assumptions:** `<none, or list explicit user-approved assumptions>`
 
 ## 2. Datum & Key Detected Dimensions
 - **Coordinate Datum:** `<e.g., Origin = PCB center, PCB bottom face = Z=3.5 mm, +X = USB-C edge, -X = SMA edge>`

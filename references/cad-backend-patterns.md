@@ -88,39 +88,59 @@ for name, part in [("lower_shell", lower_shell), ("lid", lid)]:
 Always deliver a `.FCStd` FreeCAD document containing all named enclosure parts
 (even when modeling in CadQuery or OpenSCAD).
 
-### Native FreeCAD Collision Check & `.FCStd` Export
+### Native FreeCAD Collision Check, STL Verification & `.FCStd` Export
+> **FreeCAD CLI (`freecad.cmd`) Pitfalls:**
+> - `freecad.cmd script.py` sets `__name__ == "<module>"` (NOT `"__main__"`) — do not guard execution with `if __name__ == "__main__":`.
+> - `freecad.cmd` swallows uncaught exceptions and exits `0` — always wrap `main()` in `try: ... except Exception: traceback.print_exc(); sys.exit(1)`.
+> - Snap-packaged FreeCAD isolates `/tmp`; keep scripts inside the workspace directory.
+
 ```python
-import FreeCAD, Part
+import sys, traceback, FreeCAD, Part, Mesh, MeshPart
 
-# Check boolean interference between two Part.Shape objects
-common = lower_shell_shape.common(swept_volume_shape)
-assert common.Volume <= 1e-3, f"DFA COLLISION: {common.Volume:.3f} mm^3"
+try:
+    # 1. Mating shell-to-lid check (catches alignment lip vs corner boss / divider crashes)
+    sl_inter = lower_shell_shape.common(lid_shape)
+    assert sl_inter.Volume <= 1e-2, f"SHELL-VS-LID COLLISION: {sl_inter.Volume:.3f} mm^3"
 
-# Inspect imported STEP
-pcb_shape = Part.read("board.step")
-bb = pcb_shape.BoundBox
-print(f"PCB: {bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f} mm")
+    # 2. Check boolean interference between enclosure and EVERY placed reference component
+    for comp_name, comp_shape in placed_reference_components.items():
+        for shell_name, shell_shape in [("Base", lower_shell_shape), ("Lid", lid_shape)]:
+            inter = shell_shape.common(comp_shape)
+            assert inter.Volume <= 1e-2, (
+                f"COMPONENT COLLISION [{shell_name} vs {comp_name}]: {inter.Volume:.3f} mm^3"
+            )
 
-# Check boolean interference between enclosure and EVERY placed reference component
-for comp_name, comp_shape in placed_reference_components.items():
-    for shell_name, shell_shape in [("Base", lower_shell_shape), ("Lid", lid_shape)]:
-        inter = shell_shape.common(comp_shape)
-        assert inter.Volume <= 1e-2, (
-            f"COMPONENT COLLISION [{shell_name} vs {comp_name}]: {inter.Volume:.3f} mm^3"
-        )
+    # 3. Export fine STL & verify clean manifold mesh (B-Rep isValid != clean STL)
+    for name, shape in [("lower_shell", lower_print_shape), ("lid", lid_print_shape)]:
+        clean = shape.removeSplitter()
+        mesh = MeshPart.meshFromShape(Shape=clean, LinearDeflection=0.05, AngularDeflection=0.087, Relative=False)
+        if mesh.hasNonManifolds() or mesh.hasSelfIntersections() or not mesh.isSolid():
+            mesh.fixIndices()
+            mesh.fixDegenerations()
+            mesh.removeDuplicatedPoints()
+            mesh.removeDuplicatedFacets()
+            mesh.removeNonManifolds()
+            mesh.harmonizeNormals()
+            mesh.fillupHoles(100)
+            mesh.harmonizeNormals()
+        assert not mesh.hasNonManifolds() and not mesh.hasSelfIntersections(), f"BAD STL MESH: {name}"
+        mesh.write(f"out/{name}.stl")
 
-# Save named multi-part .FCStd project INCLUDING all Reference_Components
-doc = FreeCAD.newDocument("Enclosure")
-for name, shape in [("LowerShell", lower_shell_shape), ("Lid", lid_shape)]:
-    obj = doc.addObject("Part::Feature", name)
-    obj.Shape = shape
-ref_grp = doc.addObject("App::DocumentObjectGroup", "Reference_Components")
-for comp_name, comp_shape in placed_reference_components.items():
-    ref_obj = doc.addObject("Part::Feature", comp_name)
-    ref_obj.Shape = comp_shape
-    ref_grp.addObject(ref_obj)
-doc.recompute()
-doc.saveAs("out/enclosure.FCStd")
+    # 4. Save named multi-part .FCStd project INCLUDING all Reference_Components
+    doc = FreeCAD.newDocument("Enclosure")
+    for name, shape in [("LowerShell", lower_shell_shape), ("Lid", lid_shape)]:
+        obj = doc.addObject("Part::Feature", name)
+        obj.Shape = shape
+    ref_grp = doc.addObject("App::DocumentObjectGroup", "Reference_Components")
+    for comp_name, comp_shape in placed_reference_components.items():
+        ref_obj = doc.addObject("Part::Feature", comp_name)
+        ref_obj.Shape = comp_shape
+        ref_grp.addObject(ref_obj)
+    doc.recompute()
+    doc.saveAs("out/enclosure.FCStd")
+except Exception:
+    traceback.print_exc()
+    sys.exit(1)
 ```
 
 ### Convert Exported STEP Parts to `.FCStd` (From CadQuery / OpenSCAD)

@@ -16,20 +16,40 @@ only the reference files relevant to the current design to conserve context.
 
 ## Workflow Gates
 
-### Gate 1: Intake & Source Inspection
+### Gate 1: Intake, Component Audit & Recursive Clarification
 1. **Inspect existing CAD/STEP files first.** If PCB/component STEP/DXF/STL
    files exist, extract exact board outlines, thicknesses, mounting hole
    coordinates/diameters, flange footprints, and tall/protruding component
    envelopes before assuming any dimension. For SMD targets (LEDs, buttons,
    sensors), verify package geometry/pin count/designators—never guess by
    approximate bounding-box size alone.
-2. **Lock an explicit coordinate datum** (e.g., PCB bottom face at `Z = PCB_Z`,
+2. **Audit every component for implicit cutouts & enclosure features.** Before
+   modeling, scan each board/part for features the user may not have explicitly
+   mentioned:
+   - **Wireless / RF boards (ESP32, LoRa, BLE, Wi-Fi):** Onboard PCB/ceramic
+     antenna (keep-out & thin wall) vs. external antenna (SMA bulkhead or
+     edge-mount cutout + coax bend clearance)?
+   - **Dev boards / MCUs:** Which USB/programming ports, `BOOT`/`RESET` buttons,
+     status LEDs, displays, SD slots, or GPIO headers need external access?
+   - **Closure & fasteners:** Screwed lid (M2/M2.5/M3? SHCS or BHCS? heat-set
+     inserts, captive hex nuts, or self-tapping?) vs. snap-on lid (with pry
+     slot)?
+   - **Battery & power:** Battery chemistry & exact sizing (e.g., LiPo L×W×T,
+     18650, AA), preferred bay placement (stacked under PCB vs. side-by-side),
+     charging port cutout, and power switch?
+   - **Mounting & environment:** Handheld/desk (rubber feet), wall/DIN/VESA
+     mount, indoor vs. vented/sealed, target print material (PLA/PETG/ASA)?
+3. **Ask recursive clarifying questions until ready.** Ask concise, grouped
+   questions for every unresolved item above (skip anything already specified in
+   the prompt, README, or STEP files). If an answer opens a new branch (e.g.,
+   "external antenna" → bulkhead vs. edge-mount & wall face; "screws" → size &
+   insert type), ask a focused follow-up round. **Do not start Gate 3 modeling
+   until all blocking ambiguities are clarified** (unless the user explicitly
+   says to proceed with best assumptions).
+4. **Lock an explicit coordinate datum** (e.g., PCB bottom face at `Z = PCB_Z`,
    origin at PCB center or bottom-left, `+X/+Y` port locations verified against
    the STEP bounding box) to prevent mirrored cutouts.
-3. **Ask before guessing.** If critical dimensions cannot be detected (e.g.,
-   screw size M2/M2.5/M3, fastener head type, print material, mounting style,
-   or connector protrusion), ask the user explicitly before modeling.
-4. **Fill a compact Design Brief** (see [design-brief.md](./templates/design-brief.md)):
+5. **Fill a compact Design Brief** (see [design-brief.md](./templates/design-brief.md)):
    - Target manufacturing process (default: FDM 3D printing, 0.4 mm nozzle)
    - Split strategy (Top-Down Z-Stack vs. Split-Shell / Clamshell)
    - Chronological **Sequence of Installation** (step 1 → step N, with insertion
@@ -70,6 +90,9 @@ Read **only** the reference sheets that apply to the active design:
 ### Gate 4: Automated Verification & Export
 Before declaring a model ready:
 1. **Run automated checks in script** (see [cad-backend-patterns.md](./references/cad-backend-patterns.md)):
+   - **Mating enclosure parts** (`LowerShell ∩ Lid == 0`, and every pair of
+     printed parts in assembled pose) — catches alignment-lip vs. corner-boss
+     and divider-wall collisions
    - **Placed reference solids** (every provided PCB, switch, battery STEP/STL)
      ∩ final shell/lid volume `== 0` (catches flange/boss/pillar crashes)
    - Swept insertion path ∩ enclosure body volume `== 0`
@@ -77,7 +100,9 @@ Before declaring a model ready:
      shell/lid volume `== 0` (verifies no support beam, standoff, or rib blocks
      any cutout or wiring tunnel)
    - Tool clearance cylinders above every screw boss unobstructed
-   - Manifold / watertight solid check (zero self-intersections)
+   - **B-Rep validity AND exported STL mesh verification** (`isValid()` +
+     `isClosed()` on solids, and `not hasNonManifolds()` +
+     `not hasSelfIntersections()` on exported STLs)
    - Connector wall thickness & external wrench/plug clearance verified against PCB STEP
 2. **Export deliverables:**
    - Separate per-part **STEP** + fine-tessellation **STL/3MF** (`<= 0.05 mm`
@@ -92,6 +117,7 @@ Before declaring a model ready:
      `.FCMacro` script and note it in the summary.
    - **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
      parts (marking each step `[VERIFIED FROM STEP]` or `[ASSUMED]`).
+   - Keep the output folder clean (delete temporary `_inspect*` scratch scripts).
 3. **Report a concise verification summary:** key dimensions, clearances used,
    print orientation, sequence of installation (highlighting any `[ASSUMED]`
    items if STEP files were not provided), and open questions.

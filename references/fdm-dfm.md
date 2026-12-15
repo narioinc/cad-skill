@@ -59,6 +59,8 @@ Avoid flat butt-joints that slide sideways or rattle:
 - **Stepped Rabbet / Alignment Lip:** Model a mating lip `0.8–1.2 mm` thick
   (2–3 perimeters) and `1.5–2.5 mm` tall with **`0.25–0.3 mm` radial clearance**
   and **`0.3–0.5 mm` Z-clearance** at the lip tip so the outer rim seats flush.
+  **Always notch/relieve the alignment lip around corner screw bosses, internal
+  divider walls, and U-slot ports**, and verify `LowerShell ∩ Lid == 0`.
 - **Corner Registration Pins:** When walls are too thin for a full lip, add
   2–4 asymmetric `2.5–3.0 mm` chamfered pins/sockets to prevent reversed lids.
 - **Cantilever Snap-Fits:** Keep beam length `>= 5×` beam thickness, undercut
