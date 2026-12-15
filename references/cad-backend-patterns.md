@@ -11,7 +11,7 @@ and clearance assertions before exporting STEP/STL.
 2. Source STEP/DXF import & bounding-box/hole extraction (if available)
 3. Keep-out solids: swept insertion, port tunnels, inter-board cable passages, tool cylinders
 4. Structural geometry: union walls, floor, standoffs, support beams, ledges, ribs
-5. Subtract ALL port cutouts & cable-passage keep-outs LAST (prevents supports blocking cutouts)
+5. Subtract ALL port cutouts (using shared 360° flared solids on BOTH LowerShell & Lid for split ports) & cable-passage keep-outs LAST (prevents supports blocking cutouts)
 6. Automated DFA/DFM assertions (fail fast on any collision or blocked passage)
 7. Export per-part STEP + fine STL/3MF (Z=0) + FreeCAD .FCStd + ASSEMBLY.md
 ```

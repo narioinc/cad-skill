@@ -34,6 +34,13 @@ thick braided/PD cable overmolds (`12–14 mm × 7–8.5 mm`):
   **merge them into one unified stadium opening** (`pitch + 13.5–14.0 mm` wide ×
   `7.6–9.0 mm` tall, e.g., `25.4 × 7.6 mm`) with a **`45°` outer chamfered
   flare**. Never leave a fragile `< 2.0 mm` plastic sliver between ports.
+- **Continuous 360° Split-Port Flare (Lid + Base):** Whenever the lid (or a
+  downward lid tongue) forms the top edge of a flared U-slot or split port,
+  **subtract the exact same full 360° `45°`-flared cutout solid from BOTH
+  `LowerShell` and `Lid`** so the lid's mating edge carries the matching `45°`
+  outer flare—never leave a sharp `90°` corner on the lid side of the port.
+  *(When the lid prints flipped `180°` face-down, that `45°` flare slopes upward
+  from the build plate and stays 100% support-free.)*
 - **Tight Shell-Hugging Cutout (Opt-In Only):** Only use a tight **`9.0 × 3.2 mm`**
   (`1.6 mm` end radii) cutout with `0.4 mm × 45°` outer chamfer when the metal
   USB-C tongue protrudes proud of the outer wall **and** the user explicitly

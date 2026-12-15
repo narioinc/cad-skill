@@ -45,6 +45,11 @@ molded plugs seat fully and adjacent cables do not collide:
 | **3.5 mm TRS Audio** | `6.5 mm` Ø | **`11.0–12.0 mm` Ø** | Accommodates chunky molded/metal plugs |
 | **RJ45 / Ethernet** | `16.5 × 14.0 mm` | **`20.0 × 18.0 mm`** | Keep `>= 4–5 mm` finger space for snagless latch |
 
+- **Continuous Flare Across Parting Lines:** Whenever a flared port opening is
+  split across the `LowerShell`/`Lid` parting line (e.g., U-slot closed by the
+  lid or lid tongue), subtract the **same full 360° flared cutout solid** from
+  **both** halves so the lid's mating edge has a matching `45°` flare instead of
+  a sharp `90°` snagging corner.
 - **Close-Pitch / Adjacent-Port Merging:** Keep **`>= 2.0 mm`** solid wall
   between neighboring **overmold relief envelopes** (not just metal shells).
   When two adjacent ports are closer than `overmold_width + 2.0 mm` (e.g., dual

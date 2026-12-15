@@ -149,7 +149,11 @@ Always enforce these unless the user specifies another process or nozzle:
   flare for USB-C), NOT bare metal shell dimensions—unless the user explicitly
   requests a tight flush fit on a proud protruding shell. Merge close-pitch dual
   ports (e.g., ESP32-S3 dual USB-C) into one unified stadium opening whenever
-  the plastic bridge between overmolds would be `< 2.0 mm`.
+  the plastic bridge between overmolds would be `< 2.0 mm`. When a port is split
+  at the lid parting line (U-slot closed by the lid), **subtract the same full
+  360° flared cutout solid from BOTH `LowerShell` and `Lid`** so the `45°` outer
+  flare continues seamlessly onto the lid's mating edge (never leave a sharp
+  `90°` lid corner above a flared port).
 - **Unobstructed cutouts & cable passages:** Subtract all port openings and
   inter-board cable/wire pass-throughs **after** unioning all support beams,
   standoffs, and ribs, and assert zero intersection with their keep-out volumes.
