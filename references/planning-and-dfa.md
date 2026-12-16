@@ -14,7 +14,7 @@ already answered by the prompt or STEP files):
 | **Wireless MCU / RF** *(ESP32, LoRa, BLE, Wi-Fi)* | Onboard PCB/ceramic antenna or external antenna? | External → SMA bulkhead vs. edge-mount, wall face, coax pigtail clearance. Onboard → RF keep-out wall & no parallel screws. |
 | **Enclosure Closure** | Screwed lid or snap-on lid? | Screwed → M2/M2.5/M3, SHCS vs. BHCS, heat-set inserts vs. captive hex nuts vs. self-tapping. Snap-on → pry slot location & service frequency. |
 | **Battery & Power** | Battery powered? Exact cell size? | Battery → chemistry & L×W×T (e.g., LiPo +10% swell, 18650), stacked vs. side-by-side placement, removable door vs. internal, charger port & power switch. |
-| **Board Controls & I/O** | Which ports, buttons, LEDs, displays, or GPIO headers need access? | Ports → chunky-cable clearance & preferred wall face. Buttons → flexure vs. captive plunger vs. pinhole. LEDs → light pipes vs. sight holes. |
+| **Board Controls, Switches & I/O** | Which ports, switches (slide/tactile/DIP/toggle/rotary), LEDs, displays, or GPIO headers need access? | Ports → chunky-cable clearance & wall face. **Switches** → present 3D interaction options (slide → captive slider rocker cap vs. finger scallop; tactile → flexure vs. captive plunger vs. pinhole; toggle → guard shroud; DIP → access window vs. cover; rotary → printed knob). LEDs → light pipes vs. sight holes. |
 | **Mounting & Environment** | Handheld, desk, wall, DIN rail, or outdoor? | Desk → rubber feet. Wall/DIN/VESA → mount face & load direction. Heat/Outdoor → vents/fan vs. O-ring seal & PETG/ASA material. |
 
 Stop asking and proceed to Gate 3 only when every active subsystem above is

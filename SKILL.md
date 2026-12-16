@@ -29,8 +29,12 @@ only the reference files relevant to the current design to conserve context.
    - **Wireless / RF boards (ESP32, LoRa, BLE, Wi-Fi):** Onboard PCB/ceramic
      antenna (keep-out & thin wall) vs. external antenna (SMA bulkhead or
      edge-mount cutout + coax bend clearance)?
-   - **Dev boards / MCUs:** Which USB/programming ports, `BOOT`/`RESET` buttons,
-     status LEDs, displays, SD slots, or GPIO headers need external access?
+   - **Dev boards / MCUs & switches:** Which USB/programming ports, **switches**
+     (slide/SPDT, tactile buttons, DIP, toggle, rotary), status LEDs, displays,
+     SD slots, or GPIO headers need external access? For every external switch,
+     **offer concrete 3D-printable actuation options** (e.g., captive slider
+     rocker cap vs. finger scallop for slide switches; flexure vs. captive
+     plunger vs. pinhole for tactile buttons; protective shroud for toggles).
    - **Closure & fasteners:** Screwed lid (M2/M2.5/M3? SHCS or BHCS? heat-set
      inserts, captive hex nuts, or self-tapping?) vs. snap-on lid (with pry
      slot)?
@@ -67,7 +71,7 @@ Read **only** the reference sheets that apply to the active design:
 | PCB mounting, standoffs, M2/M2.5/M3 screws, heat-set inserts | [pcb-mounting-and-fasteners.md](./references/pcb-mounting-and-fasteners.md) |
 | SMA antenna connector (edge-mount or bulkhead) / RF PCB | [connectors-sma.md](./references/connectors-sma.md) |
 | USB-C port (flush or protruding edge-mount) | [connectors-usbc.md](./references/connectors-usbc.md) |
-| Buttons, LEDs, light pipes, displays, microSD, embossed labels | [ui-and-controls.md](./references/ui-and-controls.md) |
+| Buttons, slide/toggle/DIP/rotary switches, LEDs, light pipes, displays, microSD, labels | [ui-and-controls.md](./references/ui-and-controls.md) |
 | O-ring sealing, cable glands, strain relief, chunky cable overmolds (HDMI/USB-A/barrel/RJ45/audio) | [sealing-and-cables.md](./references/sealing-and-cables.md) |
 | Keyhole mounts, DIN rail, VESA, tripod insert, rubber feet, pin hinges | [mounting-interfaces.md](./references/mounting-interfaces.md) |
 | Fans, heatsinks, thermal pads, convection vents, or HV (>48V / AC mains) | [thermal-and-safety.md](./references/thermal-and-safety.md) |

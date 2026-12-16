@@ -13,22 +13,55 @@ Never place a button, LED, or sensor cutout solely by matching an approximate
   candidate coordinates/features or ask the user to confirm before cutting the
   lid.
 
-## 2. Tactile Buttons & Reset Pinholes
+## 2. Switches & External Actuation Mechanisms
 
-- **Captive Drop-In Plungers (Preferred for Reliability):**
-  - Model a separate button cap with an inner **anti-fallout flange** (`>= 1.0 mm`
-    larger radially than the lid hole) so it drops in from inside before the PCB.
-  - Apply **`0.3 mm` radial clearance** between plunger barrel and lid bore.
-  - Leave **`0.2 mm` vertical air gap** between plunger bottom and tactile switch
-    stem at rest so print tolerance never pre-presses the switch.
-- **Compliant Flexure Buttons (Single-Piece Lid):**
+Whenever the PCB or BOM contains switches, **ask the user which switches need
+external operation** and present these concrete 3D-printable interaction options
+before modeling:
+
+### A. Slide Switches (PCB-Mounted or Panel-Mount SPDT / SPST)
+- **Option 1 — Captive 3D-Printed Slider Rocker / Thumb Cap (Default when recessed or short stem):**
+  - Export a separate printable **slider rocker cap** (`slider_cap.step/.stl`,
+    included in `.FCStd` and `ASSEMBLY.md`) that drops in from inside before the
+    PCB/switch is seated.
+  - **Geometry:** Inner anti-fallout flange (`>= 1.5 mm` wider than the wall
+    slot on all sides), internal pocket hugging the switch actuator nub
+    (`stem_W + 0.25 mm`, `stem_T + 0.25 mm`), and a ribbed/serrated external
+    thumb rocker (`0.3 mm` clearance in the guide slot).
+  - **Slot Travel Length:** `rocker_neck_len + switch_throw + 0.6 mm` so the
+    switch reaches both mechanical end-stops cleanly without binding.
+- **Option 2 — Direct Finger-Access Scallop:** Only when the switch handle
+  protrudes `>= 2.0 mm` past the outer wall; add a `10–14 mm` wide chamfered
+  finger scallop around the slot.
+
+### B. Tactile Push Buttons (Top-Facing or Right-Angle Side-Facing)
+- **Option 1 — Captive Drop-In Plungers (Preferred for Reliability / Side Buttons):**
+  - Model a separate button cap (`button_cap.step/.stl`) with an inner
+    **anti-fallout flange** (`>= 1.0 mm` larger radially than the bore) so it
+    drops in from inside before the PCB.
+  - Apply **`0.3 mm` radial clearance** between plunger barrel and bore, and
+    leave **`0.2 mm` air gap** to the tactile switch stem at rest so print
+    tolerance never pre-presses the switch.
+- **Option 2 — Compliant Flexure Buttons (Single-Piece Lid):**
   - Cut a U-shaped slot (`0.8–1.0 mm` wide) around the button face, leaving a
     living hinge beam `>= 10–12 mm` long and `0.8–1.2 mm` thick (`2–3` layers
-    or perimeters) with a boss on the underside touching the switch (`0.2 mm` gap).
-- **BOOT / RESET Pinholes:**
+    or perimeters) with an underside nub `0.2 mm` above the switch stem.
+- **Option 3 — Recessed BOOT / RESET Pinholes:**
   - Use a **`1.5–2.0 mm` Ø** recessed funnel hole (`45°` outer countersink)
     aligned directly over the PCB switch so a paperclip/SIM tool cannot slip
     onto nearby components.
+
+### C. Toggle, Rocker, DIP & Rotary Switches
+- **Toggle / Panel Rocker Switches:** Match wall thickness to the snap-clip grip
+  range (`1.6–2.4 mm`) or add a D-flat/keyway for threaded toggle bushings.
+  Offer an optional **protective guard shroud** (`2–4 mm` raised flanking ribs)
+  to prevent accidental bumps in pockets/bags.
+- **DIP Switches:** Offer a **recessed `45°`-beveled tool window** or a
+  **snap-in/hinged service cover** to prevent accidental flips.
+- **Rotary Encoders / Potentiometers:** Bore shaft hole (`shaft_OD + 0.4 mm`)
+  and offer a **3D-printed press-fit D-shaft/knurled knob** (`+0.2 mm` bore fit,
+  `>= 0.5 mm` Z-gap between knob skirt and enclosure face), or a recessed
+  thumbwheel window for edge pots.
 
 ## 3. Status LEDs & Light Pipes
 
