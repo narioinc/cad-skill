@@ -107,13 +107,15 @@ Clone this repository, then run the installer for your OS and preferred agentic 
 
 ### Linux & macOS ([install.sh](./install.sh))
 
-Creates symlinks by default so edits to this repository take effect immediately:
+Copies skill files directly into the target directory by default so sandboxed
+CLI tools (such as Antigravity) can read `SKILL.md` across any workspace without
+hitting symlink path-boundary blocks. Re-run after pulling updates:
 
 ```bash
 # Check installation status across all supported agents
 ./install.sh --list
 
-# Install globally for Antigravity CLI
+# Install (or update) globally for Antigravity CLI
 ./install.sh --antigravity
 
 # Install for specific agents or all supported global agents
@@ -123,20 +125,20 @@ Creates symlinks by default so edits to this repository take effect immediately:
 # Install into a single project workspace (.agents/skills/cad-skill)
 ./install.sh --workspace /path/to/your-project
 
-# Copy files instead of symlinking, or uninstall
-./install.sh --antigravity --copy
+# Optional: symlink instead of copying, or uninstall
+./install.sh --antigravity --symlink
 ./install.sh --uninstall --claude
 ```
 
 ### Windows PowerShell ([install.ps1](./install.ps1))
 
-Uses **directory junctions** by default (no Administrator privileges or Developer Mode required) and automatically falls back to copying if a junction cannot be created:
+Copies skill files directly by default (use `-Symlink` for a directory junction):
 
 ```powershell
 # Check installation status across all supported agents
 .\install.ps1 -List
 
-# Install globally for Antigravity CLI
+# Install (or update) globally for Antigravity CLI
 .\install.ps1 -Antigravity
 
 # Install for specific agents or all supported global agents
@@ -146,8 +148,8 @@ Uses **directory junctions** by default (no Administrator privileges or Develope
 # Install into a single project workspace (.agents\skills\cad-skill)
 .\install.ps1 -Workspace C:\path\to\your-project
 
-# Copy files instead of linking, or uninstall
-.\install.ps1 -Antigravity -Copy
+# Optional: directory junction instead of copying, or uninstall
+.\install.ps1 -Antigravity -Symlink
 .\install.ps1 -Uninstall -Claude
 ```
 
@@ -190,7 +192,7 @@ Once installed, start a new session in your agentic CLI and prompt naturally—t
 To add a new domain (e.g., gear trains, waterproof connectors, custom hardware standards) without inflating context usage:
 1. Create a concise reference file in `references/<topic>.md` (~40–80 lines, tables + hard dimensions).
 2. Add a single conditional trigger row to the Gate 2 table in [SKILL.md](./SKILL.md).
-3. If installed via symlink/junction, the update is live immediately.
+3. Re-run `./install.sh --antigravity` (or `.\install.ps1 -Antigravity`) to sync the updated files into your installed skill folder.
 
 ---
 

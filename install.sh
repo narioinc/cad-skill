@@ -9,7 +9,7 @@ if [[ ! -f "${SCRIPT_DIR}/SKILL.md" ]]; then
   exit 1
 fi
 
-MODE="symlink"
+MODE="copy"
 ACTION="install"
 FORCE=false
 TARGETS=()
@@ -33,9 +33,10 @@ Targets:
   --all               All global targets above
 
 Options:
-  --copy              Copy files instead of symlinking (default: symlink)
+  --copy              Copy files into target dir (default; avoids CLI sandbox symlink blocks)
+  --symlink           Symlink instead of copying (may be blocked by workspace sandboxes)
   --uninstall         Remove installed skill from selected targets
-  --force             Overwrite existing non-symlink directory
+  --force             Overwrite existing non-symlink directory (implicit for --copy updates)
   --list              Show installation status across all global targets
   -h, --help          Show this help message
 
@@ -97,22 +98,25 @@ install_target() {
     return
   fi
 
-  if [[ -e "$dest" && ! -L "$dest" ]]; then
-    if [[ "$FORCE" == true ]]; then
-      rm -rf "$dest"
-    else
-      echo "[skipped]   ${name}: ${dest} already exists (use --force to overwrite)" >&2
-      return
-    fi
-  fi
-
-  mkdir -p "$parent"
-
   if [[ "$MODE" == "symlink" ]]; then
+    if [[ -e "$dest" && ! -L "$dest" ]]; then
+      if [[ "$FORCE" == true ]]; then
+        rm -rf "$dest"
+      else
+        echo "[skipped]   ${name}: ${dest} already exists (use --force to overwrite)" >&2
+        return
+      fi
+    fi
+    mkdir -p "$parent"
     ln -sfn "${SCRIPT_DIR}" "$dest"
     echo "[symlinked] ${name}: ${dest} -> ${SCRIPT_DIR}"
   else
-    rm -rf "$dest"
+    mkdir -p "$parent"
+    if [[ -L "$dest" ]]; then
+      rm "$dest"
+    elif [[ -d "$dest" ]]; then
+      rm -rf "$dest"
+    fi
     mkdir -p "$dest"
     cp "${SCRIPT_DIR}/SKILL.md" "$dest/"
     cp -r "${SCRIPT_DIR}/references" "${SCRIPT_DIR}/templates" "$dest/"
@@ -147,6 +151,7 @@ while [[ $# -gt 0 ]]; do
       fi
       ;;
     --copy)        MODE="copy"; shift ;;
+    --symlink)     MODE="symlink"; shift ;;
     --uninstall)   ACTION="uninstall"; shift ;;
     --force)       FORCE=true; shift ;;
     --list)        list_status; exit 0 ;;

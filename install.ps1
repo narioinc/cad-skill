@@ -3,8 +3,9 @@
     Install cad-skill for agentic CLI tools on Windows (PowerShell 5.1+ / 7+).
 
 .DESCRIPTION
-    Links (via directory junction, no admin required) or copies cad-skill into
-    the skill directories of supported agentic CLI tools.
+    Copies (default, avoids CLI workspace-sandbox symlink blocks) or links
+    (via -Symlink directory junction) cad-skill into the skill directories of
+    supported agentic CLI tools.
 
 .EXAMPLE
     .\install.ps1 -List
@@ -25,6 +26,7 @@ param(
     [switch]$All,
     [string]$Workspace,
     [switch]$Copy,
+    [switch]$Symlink,
     [switch]$Uninstall,
     [switch]$Force,
     [switch]$List,
@@ -60,9 +62,10 @@ Targets:
   -All                All global targets above
 
 Options:
-  -Copy               Copy files instead of creating a directory junction
+  -Copy               Copy files into target dir (default; avoids CLI sandbox blocks)
+  -Symlink            Create a directory junction instead of copying
   -Uninstall          Remove installed skill from selected targets
-  -Force              Overwrite an existing non-link directory
+  -Force              Overwrite an existing directory when using -Symlink
   -List               Show installation status across all global targets
   -Help               Show this help message
 "@
@@ -126,28 +129,33 @@ function Install-Target([string]$Name) {
         return
     }
 
-    if ((Test-Path -LiteralPath $dest) -and -not (Test-IsReparsePoint $dest)) {
-        if ($Force) {
+    if ($Symlink -and -not $Copy) {
+        if ((Test-Path -LiteralPath $dest) -and -not (Test-IsReparsePoint $dest)) {
+            if ($Force) {
+                Remove-SkillPath $dest
+            } else {
+                Write-Warning "[skipped]   ${Name}: $dest already exists (use -Force to overwrite)"
+                return
+            }
+        } elseif (Test-IsReparsePoint $dest) {
             Remove-SkillPath $dest
-        } else {
-            Write-Warning "[skipped]   ${Name}: $dest already exists (use -Force to overwrite)"
-            return
         }
-    } elseif (Test-IsReparsePoint $dest) {
-        Remove-SkillPath $dest
-    }
-
-    if (-not (Test-Path -LiteralPath $parent)) {
-        New-Item -ItemType Directory -Path $parent -Force | Out-Null
-    }
-
-    if (-not $Copy) {
+        if (-not (Test-Path -LiteralPath $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
         try {
             New-Item -ItemType Junction -Path $dest -Target $ScriptDir | Out-Null
             Write-Host "[linked]    ${Name}: $dest -> $ScriptDir"
             return
         } catch {
             Write-Warning "Junction failed for ${Name} ($($_.Exception.Message)); falling back to copy."
+        }
+    } else {
+        if (Test-Path -LiteralPath $dest) {
+            Remove-SkillPath $dest
+        }
+        if (-not (Test-Path -LiteralPath $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
         }
     }
 
