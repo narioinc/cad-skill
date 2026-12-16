@@ -42,8 +42,9 @@ Fill this brief before writing any CAD geometry code. Keep it concise.
 6. `<e.g., [VERIFIED] Tighten 4× M3×8 SHCS through lid clearance holes (-Z, 2.5 mm hex key)>`
 7. `<e.g., [VERIFIED] Thread external SMA lock washer and 8 mm hex nut onto protruding barrel (+X, 8 mm wrench)>`
 
-## 5. Planned Automated Assertions
+## 5. Planned Automated Assertions & Deliverables
+- [ ] Mating parts (`LowerShell ∩ Lid == 0`) and placed reference solids unobstructed
 - [ ] PCB swept insertion volume ∩ lower shell `== 0`
-- [ ] Plug/cable & antenna keep-out zones unobstructed
+- [ ] Port tunnels, inter-board cable passages, plug/cable & antenna keep-outs clear
 - [ ] Screwdriver clearance cylinders (`8–10 mm` Ø) above all screw bosses clear
-- [ ] Solid validity / watertight check before STEP & STL export
+- [ ] Solid validity + STL manifold check before exporting per-part STEP, STL/3MF, **FreeCAD `.FCStd`** (with `Reference_Components`), and **`ASSEMBLY.md`**

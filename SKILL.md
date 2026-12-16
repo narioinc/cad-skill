@@ -111,8 +111,9 @@ Before declaring a model ready:
    - **FreeCAD project output (`.FCStd`):** Always produce a `.FCStd` file
      containing all named enclosure parts **plus all provided reference
      components** (PCBs, switches, batteries) positioned in a
-     `Reference_Components` group (natively from FreeCAD, or via `freecadcmd` —
-     see [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If
+     `Reference_Components` group (natively from FreeCAD, or by importing
+     exported STEP parts via `freecad.cmd` / `freecadcmd` — see
+     [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If
      FreeCAD is not installed, output a ready-to-run `export_freecad.py` /
      `.FCMacro` script and note it in the summary.
    - **`ASSEMBLY.md`** documenting the full **Sequence of Installation** for all
@@ -160,3 +161,7 @@ Always enforce these unless the user specifies another process or nozzle:
 - **Chronological assembly:** Every part must have a collision-free insertion
   vector (drop-in `-Z` or verified `15°–30°` tilt-in). Never require flexing
   plastic walls to force a board past protruding ports.
+- **FreeCAD `.FCStd` project output:** Always export a multi-part `.FCStd`
+  FreeCAD project file (with all enclosure parts + `Reference_Components`
+  group) alongside STEP/STL/3MF and `ASSEMBLY.md`, regardless of the authoring
+  CAD backend.
