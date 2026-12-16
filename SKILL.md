@@ -108,11 +108,12 @@ Before declaring a model ready:
    - Separate per-part **STEP** + fine-tessellation **STL/3MF** (`<= 0.05 mm`
      linear, `<= 5°` angular), each oriented with its build-plate face on `Z = 0`
      and checked against the target printer bed volume.
-   - **FreeCAD project output (`.FCStd`):** Always produce a `.FCStd` file
-     containing all named enclosure parts **plus all provided reference
-     components** (PCBs, switches, batteries) positioned in a
-     `Reference_Components` group (natively from FreeCAD, or by importing
-     exported STEP parts via `freecad.cmd` / `freecadcmd` — see
+   - **FreeCAD project output (`.FCStd`):** Always produce a `.FCStd` file in
+     **assembled pose** containing all named enclosure parts **plus every
+     provided input STEP/STL file** (PCBs, switches, connectors, batteries)
+     embedded at its exact mounted position inside a `Reference_Components`
+     group so fit and finish can be inspected directly in FreeCAD (natively from
+     FreeCAD, or via `freecad.cmd` / `freecadcmd` — see
      [cad-backend-patterns.md](./references/cad-backend-patterns.md)). If
      FreeCAD is not installed, output a ready-to-run `export_freecad.py` /
      `.FCMacro` script and note it in the summary.
@@ -161,7 +162,7 @@ Always enforce these unless the user specifies another process or nozzle:
 - **Chronological assembly:** Every part must have a collision-free insertion
   vector (drop-in `-Z` or verified `15°–30°` tilt-in). Never require flexing
   plastic walls to force a board past protruding ports.
-- **FreeCAD `.FCStd` project output:** Always export a multi-part `.FCStd`
-  FreeCAD project file (with all enclosure parts + `Reference_Components`
-  group) alongside STEP/STL/3MF and `ASSEMBLY.md`, regardless of the authoring
-  CAD backend.
+- **FreeCAD `.FCStd` fit-and-finish assembly:** Always export a multi-part
+  `.FCStd` FreeCAD project file in **assembled pose** containing all enclosure
+  parts **and every provided input STEP/STL component** placed in a
+  `Reference_Components` group, regardless of authoring CAD backend.

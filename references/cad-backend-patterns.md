@@ -143,19 +143,35 @@ except Exception:
     sys.exit(1)
 ```
 
-### Convert Exported STEP Parts to `.FCStd` (From CadQuery / OpenSCAD)
-Run with `freecadcmd export_freecad.py` (or deliver `export_freecad.py` if
-FreeCAD is not installed locally):
+### Package Assembled `.FCStd` With Input STEP/STL Components (From CadQuery / OpenSCAD)
+Run with `freecad.cmd export_freecad.py` (or `freecadcmd export_freecad.py`;
+deliver the script if FreeCAD is not installed locally). Always place enclosure
+parts in **assembled pose** and embed every input STEP/STL file inside
+`Reference_Components` at its exact mounted placement for fit-and-finish review:
 ```python
-import glob, os, FreeCAD, Part
+import sys, traceback, FreeCAD, Part
 
-doc = FreeCAD.newDocument("Enclosure")
-for step_path in sorted(glob.glob("out/*.step")):
-    name = os.path.splitext(os.path.basename(step_path))[0]
-    obj = doc.addObject("Part::Feature", name)
-    obj.Shape = Part.read(step_path)
-doc.recompute()
-doc.saveAs("out/enclosure.FCStd")
+try:
+    doc = FreeCAD.newDocument("Enclosure")
+    # 1. Enclosure shells in assembled pose (not flipped for printing)
+    for name, step_path in [("LowerShell", "out/lower_shell_assembled.step"),
+                            ("Lid", "out/lid_assembled.step")]:
+        obj = doc.addObject("Part::Feature", name)
+        obj.Shape = Part.read(step_path)
+
+    # 2. Embed every provided input STEP/STL at its exact mounted placement
+    ref_grp = doc.addObject("App::DocumentObjectGroup", "Reference_Components")
+    for comp_name, src_path, placement in INPUT_COMPONENTS:
+        ref_obj = doc.addObject("Part::Feature", comp_name)
+        ref_obj.Shape = Part.read(src_path)
+        ref_obj.Placement = placement  # FreeCAD.Placement(pos, rot)
+        ref_grp.addObject(ref_obj)
+
+    doc.recompute()
+    doc.saveAs("out/enclosure.FCStd")
+except Exception:
+    traceback.print_exc()
+    sys.exit(1)
 ```
 
 ## 4. OpenSCAD Patterns
